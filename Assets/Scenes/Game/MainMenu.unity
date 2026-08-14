@@ -178,8 +178,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Game Made By Chlo\xE9 Bigot, Simon Gosse, Bastien Okonski & Lo\xEFc Thibaut"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 5cdcc6a75400bcf4786140f261ff04be, type: 2}
-  m_sharedMaterial: {fileID: 5365849976740242737, guid: 5cdcc6a75400bcf4786140f261ff04be, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 64952f73689cc614cb4c6727319e4cdf, type: 2}
+  m_sharedMaterial: {fileID: 8488689137048798569, guid: 64952f73689cc614cb4c6727319e4cdf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -211,7 +211,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -893,8 +893,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Start game !
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 5cdcc6a75400bcf4786140f261ff04be, type: 2}
-  m_sharedMaterial: {fileID: 5365849976740242737, guid: 5cdcc6a75400bcf4786140f261ff04be, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 64952f73689cc614cb4c6727319e4cdf, type: 2}
+  m_sharedMaterial: {fileID: 8488689137048798569, guid: 64952f73689cc614cb4c6727319e4cdf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -926,7 +926,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -1138,8 +1138,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Vampire Slumber
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 64605f15e1b2fd34da4afa83e5e8b055, type: 2}
-  m_sharedMaterial: {fileID: 2278326464244638552, guid: 64605f15e1b2fd34da4afa83e5e8b055, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 64952f73689cc614cb4c6727319e4cdf, type: 2}
+  m_sharedMaterial: {fileID: 8488689137048798569, guid: 64952f73689cc614cb4c6727319e4cdf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1171,7 +1171,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
