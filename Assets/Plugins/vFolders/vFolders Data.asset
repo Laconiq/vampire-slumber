@@ -21,6 +21,8 @@ MonoBehaviour:
     - 057c226b511e32e44bdc0dcf681cef4c
     - 5eeedffd9eb1f82459f5de75162eb17a
     - 5a729fc18fe540d45a6372608402a465
+    - f6ea80cef61fc2349a97da60a00553d3
+    - f54d1bd14bd3ca042bd867b519fee8cc
     values:
     - iconNameOrGuid: PrefabModel Icon
       colorIndex: 0
@@ -47,6 +49,14 @@ MonoBehaviour:
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: Material Icon
+      colorIndex: 0
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: AssemblyDefinitionAsset Icon
+      colorIndex: 0
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: Font Icon
       colorIndex: 0
       isIconRecursive: 0
       isColorRecursive: 0
