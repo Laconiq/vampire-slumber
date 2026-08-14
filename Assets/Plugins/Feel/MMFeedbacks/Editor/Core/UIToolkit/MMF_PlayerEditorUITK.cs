@@ -94,6 +94,7 @@ namespace MoreMountains.Feedbacks
 		protected const string _replaceAllUndoText = "Replace all feedbacks";
 		protected const string _addUndoText = "Add new feedback";
 		protected const string _removeUndoText = "Remove feedback";
+		protected const string _reorderUndoText = "Reorder feedback";
 		protected const string _pasteAllAsNewText = "Paste all feedbacks as new";
 
 		protected const string _inactiveMessage =
@@ -181,6 +182,10 @@ namespace MoreMountains.Feedbacks
 		protected const string _playCountPropertyName = "PlayCount";
 		protected const string _labelPropertyName = "Label";
 		protected const string _infiniteLoopPropertyName = "InfiniteLoop";
+		
+		protected const string _channelModePropertyName = "MMF_ChannelMode";
+		protected const string _channelPropertyName = "MMF_Channel";
+		protected const string _mmChannelDefinitionPropertyName = "MMF_ChannelDefinition";
 
 		// class names
 		public const string _foldoutClassName = "mm-foldout";
@@ -262,7 +267,7 @@ namespace MoreMountains.Feedbacks
 
 		private void OnDisable()
 		{
-			Undo.undoRedoPerformed += OnUndoRedo;
+			Undo.undoRedoPerformed -= OnUndoRedo;
 			EditorApplication.update -= OnEditorUpdate;
 		}
 
@@ -367,11 +372,23 @@ namespace MoreMountains.Feedbacks
 
 		protected virtual void OnFeedbackListReorder()
 		{
+			Undo.RecordObject(target, _reorderUndoText);
 			RedrawFeedbacksList();
+			SavePlayerChanges();
 		}
 
 		protected virtual void OnUndoRedo()
 		{
+			if (serializedObject == null)
+			{
+				return;
+			}
+
+			if (serializedObject.targetObject == null)
+			{
+				return;
+			}
+
 			serializedObject.Update();
 			CacheFeedbacksListProperty();
 			RedrawFeedbacksList();
@@ -392,7 +409,7 @@ namespace MoreMountains.Feedbacks
 			DrawFeedbacksList(_root);
 			DrawBottomBar(_root);
 			DrawDebugControls(_root);
-			serializedObject.ApplyModifiedProperties();
+			SavePlayerChanges();
 			return _root;
 		}
 
@@ -508,7 +525,7 @@ namespace MoreMountains.Feedbacks
 			DrawDurationAndDirectionContents();
 		}
 
-		protected virtual void DrawDurationAndDirectionContents()
+		public virtual void DrawDurationAndDirectionContents()
 		{
 			_settingsInfo.Clear();
 			VisualElement foldoutLabel = _settingsFoldout.Q<VisualElement>(className: _unityFoldoutTextClassName);
@@ -694,15 +711,15 @@ namespace MoreMountains.Feedbacks
 
 			void BuildPlaySettingsFoldout()
 			{
-				MMUIToolkit.CreateAndBindPropertyField(_canPlayPropertyName, serializedObject,
-					settingsPlaySettingsFoldout);
-				MMUIToolkit.CreateAndBindPropertyField(_canPlayWhileAlreadyPlayingPropertyName, serializedObject,
-					settingsPlaySettingsFoldout);
-				MMUIToolkit.CreateAndBindPropertyField(_performanceModePropertyName, serializedObject,
-					settingsPlaySettingsFoldout);
-				MMUIToolkit.CreateAndBindPropertyField(_stopFeedbacksOnDisablePropertyName, serializedObject,
-					settingsPlaySettingsFoldout);
+				MMUIToolkit.CreateAndBindPropertyField(_canPlayPropertyName, serializedObject, settingsPlaySettingsFoldout);
+				MMUIToolkit.CreateAndBindPropertyField(_canPlayWhileAlreadyPlayingPropertyName, serializedObject, settingsPlaySettingsFoldout);
+				MMUIToolkit.CreateAndBindPropertyField(_performanceModePropertyName, serializedObject, settingsPlaySettingsFoldout);
+				MMUIToolkit.CreateAndBindPropertyField(_stopFeedbacksOnDisablePropertyName, serializedObject, settingsPlaySettingsFoldout);
 				MMUIToolkit.CreateAndBindPropertyField(_restoreInitialValuesOnDisablePropertyName, serializedObject, settingsPlaySettingsFoldout);
+				
+				MMUIToolkit.CreateAndBindPropertyField(_channelModePropertyName, serializedObject, settingsPlaySettingsFoldout);
+				MMUIToolkit.CreateAndBindPropertyField(_channelPropertyName, serializedObject, settingsPlaySettingsFoldout);
+				MMUIToolkit.CreateAndBindPropertyField(_mmChannelDefinitionPropertyName, serializedObject, settingsPlaySettingsFoldout);
 
 				if (Application.isPlaying)
 				{
@@ -824,6 +841,10 @@ namespace MoreMountains.Feedbacks
 
 		protected virtual void DrawEmptyListState()
 		{
+			if (_emptyFeedbackListContainer == null)
+			{
+				return;
+			}
 			_emptyFeedbackListContainer.Clear();
 			if ((TargetMmfPlayer.FeedbacksList == null) || (TargetMmfPlayer.FeedbacksList.Count == 0))
 			{
@@ -937,9 +958,12 @@ namespace MoreMountains.Feedbacks
 				// feedback inspector
 				SerializedProperty feedbackProperty = _mmfeedbacksList.GetArrayElementAtIndex(index);
 				MMFInspectorDrawData drawData = new MMFInspectorDrawData();
+				drawData.Index = index;
+				drawData.FeedbackFoldout = foldout;
 				drawData.CurrentProperty = feedbackProperty;
 				drawData.Feedback = TargetMmfPlayer.FeedbacksList[index];
 				drawData.OnAnyValueChanged = OnAnyValueChanged;
+				drawData.PlayerEditor = this;
 				drawData.OnFeedbackFieldValueChanged = OnFeedbackFieldValueChanged;
 				drawData.FeedbackGroupsDictionary = FeedbackGroupsDictionary;
 				drawData.SetupRequiredIcon = SetupRequiredIcon;
@@ -1095,7 +1119,7 @@ namespace MoreMountains.Feedbacks
 			FeedbackGroupsDictionary?.Clear();
 		}
 
-		protected virtual void RedrawAllFeedbackHeaders()
+		public virtual void RedrawAllFeedbackHeaders()
 		{
 			foreach (var feedback in FeedbackHeaderContainersDictionary.Keys)
 			{
@@ -1221,7 +1245,7 @@ namespace MoreMountains.Feedbacks
 			return null;
 		}
 
-		protected virtual string DetermineFeedbackLabel(int index, Type feedbackType)
+		public virtual string DetermineFeedbackLabel(int index, Type feedbackType)
 		{
 			_feedbackLabel = TargetMmfPlayer.FeedbacksList[index].GetLabel();
 			if (TargetMmfPlayer.FeedbacksList[index].Label != TargetMmfPlayer.FeedbacksList[index].OriginalLabel)
@@ -1279,6 +1303,10 @@ namespace MoreMountains.Feedbacks
 
 		protected virtual void RedrawFeedbacksList() 
 		{
+			if (serializedObject == null)
+			{
+				return;
+			}
 			serializedObject.Update();
 			ClearDictionaries();
 			DrawEmptyListState();
@@ -1367,8 +1395,7 @@ namespace MoreMountains.Feedbacks
 			Undo.RecordObject(target, _addUndoText);
 			int newFeedbackIndex = feedbackIndex - 1;
 			AddFeedback(_typesAndNames[newFeedbackIndex].FeedbackType);
-			serializedObject.ApplyModifiedProperties();
-			PrefabUtility.RecordPrefabInstancePropertyModifications(TargetMmfPlayer);
+			SavePlayerChanges();
 			if (addNewFeedbackPopupField != null)
 			{
 				addNewFeedbackPopupField.SetValueWithoutNotify(_typeDisplays[0]);
@@ -1678,20 +1705,26 @@ namespace MoreMountains.Feedbacks
 		{
 			Undo.RecordObject(target, _removeUndoText);
 			(target as MMF_Player).RemoveFeedback(id);
-			serializedObject.ApplyModifiedProperties();
+			SavePlayerChanges();
 			RedrawFeedbacksList();
-			PrefabUtility.RecordPrefabInstancePropertyModifications(TargetMmfPlayer);
+			SavePlayerChanges();
 		}
 
 		protected virtual void ResetContextMenuFeedback(int id)
 		{
 			Undo.RecordObject(target, _resetUndoText);
-
 			Type feedbackType = (target as MMF_Player).FeedbacksList[id].GetType();
 			MMF_Feedback newFeedback = (target as MMF_Player).AddFeedback(feedbackType, false);
 			(target as MMF_Player).FeedbacksList[id] = newFeedback;
 			serializedObject.ApplyModifiedProperties();
 			RedrawFeedbacksList();
+			SavePlayerChanges();
+		}
+
+		protected virtual void SavePlayerChanges()
+		{
+			serializedObject.ApplyModifiedProperties();
+			EditorUtility.SetDirty(TargetMmfPlayer);
 			PrefabUtility.RecordPrefabInstancePropertyModifications(TargetMmfPlayer);
 		}
 
@@ -1774,8 +1807,7 @@ namespace MoreMountains.Feedbacks
 			serializedObject.Update();
 			Undo.RecordObject(target, _pasteUndoText);
 			MMF_PlayerCopy.PasteAll(this);
-			serializedObject.ApplyModifiedProperties();
-			PrefabUtility.RecordPrefabInstancePropertyModifications(TargetMmfPlayer);
+			SavePlayerChanges();
 			RedrawBottomBar();
 			RedrawFeedbacksList();
 		}
@@ -1788,8 +1820,7 @@ namespace MoreMountains.Feedbacks
 			serializedObject.Update();
 			Undo.RecordObject(target, _pasteAllAsNewText);
 			MMF_PlayerCopy.PasteAll(this);
-			serializedObject.ApplyModifiedProperties();
-			PrefabUtility.RecordPrefabInstancePropertyModifications(TargetMmfPlayer);
+			SavePlayerChanges();
 			RedrawBottomBar();
 			RedrawFeedbacksList();
 		}
@@ -1800,8 +1831,7 @@ namespace MoreMountains.Feedbacks
 			Undo.RecordObject(target, _replaceAllUndoText);
 			TargetMmfPlayer.FeedbacksList.Clear();
 			MMF_PlayerCopy.PasteAll(this);
-			serializedObject.ApplyModifiedProperties();
-			PrefabUtility.RecordPrefabInstancePropertyModifications(TargetMmfPlayer);
+			SavePlayerChanges();
 			RedrawBottomBar();
 			RedrawFeedbacksList();
 		}

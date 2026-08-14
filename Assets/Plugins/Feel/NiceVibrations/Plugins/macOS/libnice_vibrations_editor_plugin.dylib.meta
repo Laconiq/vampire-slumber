@@ -82,6 +82,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 183370
   packageName: Feel
-  packageVersion: 5.3
-  assetPath: Assets/Feel/NiceVibrations/Plugins/macOS/libnice_vibrations_editor_plugin.dylib
-  uploadId: 721757
+  packageVersion: 5.9.1
+  assetPath: Assets/Plugins/Feel/NiceVibrations/Plugins/macOS/libnice_vibrations_editor_plugin.dylib
+  uploadId: 830868
