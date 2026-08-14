@@ -64,6 +64,8 @@ crashlytics-build.properties
 
 UserSettings/Layouts/default-2022.dwlt
 
+UserSettings/Layouts/default-6000.dwlt
+
 UserSettings/Layouts/CurrentMaximizeLayout.dwlt
 
 UserSettings/EditorUserSettings.asset
@@ -75,3 +77,11 @@ Assets/Feel/NiceVibrations/OlderVersions/v2.0.1/NiceVibrations-v-2-0-1.unitypack
 Assets/Feel/NiceVibrations/OlderVersions/v1.7/NiceVibrations-v-1-7.unitypackage.meta
 
 Assets/Feel/NiceVibrations/OlderVersions/v3.9/NiceVibrations-v-3-9-0.unitypackage.meta
+
+# Copied in by S:\Git\portfolio\scripts\build-webgl.mjs on every WebGL build.
+# Canonical version: portfolio repo, scripts/unity/PortfolioWebGLBuilder.cs
+# Le dossier n'existe que pour lui : retirer ces 3 lignes le jour ou un vrai
+# script editor du projet y atterrit.
+Assets/Editor/PortfolioWebGLBuilder.cs
+Assets/Editor/PortfolioWebGLBuilder.cs.meta
+Assets/Editor.meta
