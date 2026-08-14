@@ -8,7 +8,7 @@ public class Coffin : MonoBehaviour
     {
         PlayerController playerController = other.GetComponent<PlayerController>();
         if (playerController == null) return;
-        LevelsManager levelsManager = FindObjectOfType<LevelsManager>();
+        LevelsManager levelsManager = FindAnyObjectByType<LevelsManager>();
         if (levelsManager == null) return;
         mmfPlayer.PlayFeedbacks();
         levelsManager.GoToNextLevel();

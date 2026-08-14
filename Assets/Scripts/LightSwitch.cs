@@ -32,13 +32,13 @@ public class LightSwitch : MonoBehaviour
             _isUsed = true;
             _gameObjectUsing = go;
             go.GetComponent<LightController>().playerState = LightController.PlayerState.Interacting;
-            FindObjectOfType<CameraController>().ZoomOut(_gameObjectUsing);
+            FindAnyObjectByType<CameraController>().ZoomOut(_gameObjectUsing);
             if (go.GetComponent<PlayerController>()!=null)
                 go.GetComponent<PlayerController>().currentSpeed = 0;
             else if (go.GetComponent<BatController>() != null)
             {
                 go.GetComponent<BatController>().currentSpeed = 0;
-                FindObjectOfType<PlayerController>().GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeRotation;
+                FindAnyObjectByType<PlayerController>().GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeRotation;
             }
             gameObject.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.3f);
         }
@@ -48,13 +48,13 @@ public class LightSwitch : MonoBehaviour
             _isUsed = false;
             lightRotation = 0;
             go.GetComponent<LightController>().playerState = LightController.PlayerState.Idle;
-            FindObjectOfType<CameraController>().ZoomIn(_gameObjectUsing);
+            FindAnyObjectByType<CameraController>().ZoomIn(_gameObjectUsing);
             if (go.GetComponent<PlayerController>()!=null)
                 go.GetComponent<PlayerController>().currentSpeed = go.GetComponent<PlayerController>().speed;
             else if (go.GetComponent<BatController>() != null)
             {
                 go.GetComponent<BatController>().currentSpeed = go.GetComponent<BatController>().speed;
-                FindObjectOfType<PlayerController>().GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;
+                FindAnyObjectByType<PlayerController>().GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;
             }
             gameObject.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 1f);
         }

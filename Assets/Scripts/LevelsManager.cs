@@ -17,8 +17,8 @@ public class LevelsManager : MonoBehaviour
     private void Awake()
     {
         _currentLevel = startLevel - 1;
-        _vampireCharacter = FindObjectOfType<PlayerController>().gameObject;
-        _batCharacter = FindObjectOfType<BatController>().gameObject;
+        _vampireCharacter = FindAnyObjectByType<PlayerController>().gameObject;
+        _batCharacter = FindAnyObjectByType<BatController>().gameObject;
         MoveCharactersToCurrentLevel();
         UpdateLevelText();
     }
@@ -36,7 +36,7 @@ public class LevelsManager : MonoBehaviour
         UpdateLevelText();
         _vampireCharacter.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeRotation;
 
-        RaycastData[] raycastDataObjects = FindObjectsOfType<RaycastData>();
+        RaycastData[] raycastDataObjects = FindObjectsByType<RaycastData>(FindObjectsSortMode.None);
         foreach (RaycastData raycastData in raycastDataObjects)
         {
             raycastData.ResetRotation();

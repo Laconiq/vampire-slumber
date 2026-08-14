@@ -17,8 +17,8 @@ public class CharacterManager : MonoBehaviour
 
     private void Awake()
     {
-        vampireCharacter = FindObjectOfType<PlayerController>().gameObject;
-        batCharacter = FindObjectOfType<BatController>().gameObject;
+        vampireCharacter = FindAnyObjectByType<PlayerController>().gameObject;
+        batCharacter = FindAnyObjectByType<BatController>().gameObject;
         currentCharacter = vampireCharacter;
         _vampireController = vampireCharacter.GetComponent<PlayerController>();
         _batController = batCharacter.GetComponent<BatController>();
@@ -82,8 +82,8 @@ public class CharacterManager : MonoBehaviour
             _batRigidbody2D.constraints = RigidbodyConstraints2D.FreezeAll;
         }
         if (currentCharacter.GetComponent<LightController>().playerState == LightController.PlayerState.Interacting)
-            FindObjectOfType<CameraController>().ZoomOut(currentCharacter);
+            FindAnyObjectByType<CameraController>().ZoomOut(currentCharacter);
         else
-            FindObjectOfType<CameraController>().ZoomIn(currentCharacter);
+            FindAnyObjectByType<CameraController>().ZoomIn(currentCharacter);
     }
 }
