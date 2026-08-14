@@ -15,6 +15,7 @@ MonoBehaviour:
   sceneDatas_byGuid:
     keys:
     - 99c9720ab356a0642a771bea13969a05
+    - e72a1129e511b2c4ca4eb568d1a251c1
     values:
     - goDatas_byGlobalId:
         keys:
@@ -27,6 +28,134 @@ MonoBehaviour:
           isColorRecursive: 0
         - colorIndex: 0
           iconNameOrGuid: DirectionalLight Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+    - goDatas_byGlobalId:
+        keys:
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-656321522-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1034979282-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-3561299-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-143658410-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-10304838-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-42562762-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-2010009361-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1151889669-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1463793639-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-67138881-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-812836006-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-590893922-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-753593104-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-881246933-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-966125705-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1450087027-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-534032255-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1308165814-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1428734278-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1619532544-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-2130480762-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-2083482724-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1531810770-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-1854188536-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e72a1129e511b2c4ca4eb568d1a251c1-2107425306-0
+        values:
+        - colorIndex: 0
+          iconNameOrGuid: Camera Icon
+          isIconRecursive: 1
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: AudioSource Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Light Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: DirectionalLight Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Camera Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Canvas Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Image Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Text Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Text Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Canvas Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Text Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: BoxCollider Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Cross
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: EventSystem Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Settings Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: AudioClip Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: AudioClip Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: cs Script Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Folder Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Canvas Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Folder Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Image Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Text Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: cs Script Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 0
+          iconNameOrGuid: Cross
           isIconRecursive: 0
           isColorRecursive: 0
   bookmarks: []
