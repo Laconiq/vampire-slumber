@@ -1,26 +1,26 @@
-using Cinemachine;
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class CameraController : MonoBehaviour
 {
-    private CinemachineVirtualCamera _cinemachineVirtualCamera;
+    private CinemachineCamera _cinemachineVirtualCamera;
     [SerializeField] private int zoomIn;
     [SerializeField] private int zoomOut;
 
     private void Awake()
     {
-        _cinemachineVirtualCamera = GetComponent<CinemachineVirtualCamera>();
+        _cinemachineVirtualCamera = GetComponent<CinemachineCamera>();
     }
 
     public void ZoomIn(GameObject go)
     {
-        _cinemachineVirtualCamera.m_Lens.OrthographicSize = zoomIn;
+        _cinemachineVirtualCamera.Lens.OrthographicSize = zoomIn;
         Follow(go);
     }
 
     public void ZoomOut(GameObject go)
     {
-        _cinemachineVirtualCamera.m_Lens.OrthographicSize = zoomOut;
+        _cinemachineVirtualCamera.Lens.OrthographicSize = zoomOut;
         Follow(go);
     }
 
