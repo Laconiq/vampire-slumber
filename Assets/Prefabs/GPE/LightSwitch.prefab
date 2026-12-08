@@ -159,7 +159,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 249da88db1d83544c8dd581f6d66cabb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _associatedLight: {fileID: 0}
+  associatedLight: {fileID: 0}
   _text: {fileID: 2066757139177573889}
   lightRotation: 0
   onMmfPlayer: {fileID: 2779077157068442408}

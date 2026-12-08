@@ -3401,7 +3401,7 @@ PrefabInstance:
       value: -36168
       objectReference: {fileID: 0}
     - target: {fileID: 8559445997893460278, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
-      propertyPath: _associatedLight
+      propertyPath: associatedLight
       value: 
       objectReference: {fileID: 875467223994255959}
     m_RemovedComponents: []
@@ -3673,7 +3673,7 @@ PrefabInstance:
       value: -36320
       objectReference: {fileID: 0}
     - target: {fileID: 8559445997893460278, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
-      propertyPath: _associatedLight
+      propertyPath: associatedLight
       value: 
       objectReference: {fileID: 6740931431456238685}
     m_RemovedComponents: []

@@ -8,39 +8,33 @@ public class LevelsManager : MonoBehaviour
 {
     [SerializeField] private List<Level> levels;
     [SerializeField] private TextMeshProUGUI levelText;
-    private int _currentLevel;
-    private GameObject _vampireCharacter;
-    private GameObject _batCharacter;
-    public int startLevel;
     [SerializeField] private GameObject credits;
+    public int startLevel;
 
-    private void Awake()
+    private int _currentLevel;
+    private CharacterManager _characters;
+    private RaycastData[] _raycasts;
+
+    // In Start, not Awake: CharacterManager must have found the characters.
+    private void Start()
     {
+        _characters = FindAnyObjectByType<CharacterManager>();
+        _raycasts = FindObjectsByType<RaycastData>();
         _currentLevel = startLevel - 1;
-        _vampireCharacter = FindAnyObjectByType<PlayerController>().gameObject;
-        _batCharacter = FindAnyObjectByType<BatController>().gameObject;
         MoveCharactersToCurrentLevel();
-        UpdateLevelText();
     }
 
     public void MoveCharactersToCurrentLevel()
     {
         if (_currentLevel >= levels.Count) return;
-        Level currentLevel = levels[_currentLevel];
-        if (_batCharacter.GetComponent<LightController>().playerState == LightController.PlayerState.Interacting)
-            _batCharacter.GetComponent<LightController>().lightSwitch.MechanismActivation(_batCharacter);
-        if (_vampireCharacter.GetComponent<LightController>().playerState == LightController.PlayerState.Interacting)
-            _vampireCharacter.GetComponent<LightController>().lightSwitch.MechanismActivation(_vampireCharacter);
-        _vampireCharacter.transform.position = currentLevel.vampireSpawn.transform.position;
-        _batCharacter.transform.position = currentLevel.batSpawn.transform.position;
-        UpdateLevelText();
-        _vampireCharacter.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeRotation;
-
-        RaycastData[] raycastDataObjects = FindObjectsByType<RaycastData>(FindObjectsSortMode.None);
-        foreach (RaycastData raycastData in raycastDataObjects)
-        {
-            raycastData.ResetRotation();
-        }
+        Level level = levels[_currentLevel];
+        _characters.StopInteractions();
+        _characters.Vampire.transform.position = level.vampireSpawn.transform.position;
+        _characters.Bat.transform.position = level.batSpawn.transform.position;
+        _characters.RefreshVampireConstraints();
+        foreach (RaycastData raycast in _raycasts)
+            raycast.ResetRotation();
+        levelText.text = $"Level {_currentLevel + 1}/{levels.Count}";
     }
 
     public void GoToNextLevel()
@@ -49,18 +43,10 @@ public class LevelsManager : MonoBehaviour
         {
             credits.SetActive(true);
             StartCoroutine(ReturnToMainMenuAfterDelay());
+            return;
         }
-        else
-        {
-            _currentLevel++;
-            MoveCharactersToCurrentLevel();
-        }
-    }
-
-    private void UpdateLevelText()
-    {
-        int maxLevel = levels.Count;
-        levelText.text = "Level " + (_currentLevel + 1) + "/" + maxLevel;
+        _currentLevel++;
+        MoveCharactersToCurrentLevel();
     }
 
     private IEnumerator ReturnToMainMenuAfterDelay()

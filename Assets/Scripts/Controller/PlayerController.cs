@@ -1,99 +1,78 @@
 using MoreMountains.Feedbacks;
 using UnityEngine;
-using UnityEngine.InputSystem;
+
+// The vampire. Input comes from CharacterManager.
 public class PlayerController : MonoBehaviour
 {
-    [HideInInspector] public Controls controls;
+    private static readonly int JumpFrameHash = Animator.StringToHash("JumpFrame");
+    private static readonly int IsJumpingHash = Animator.StringToHash("isJumping");
+    private static readonly int IsActiveHash = Animator.StringToHash("isActive");
+
     [SerializeField] private SpriteRenderer playerShadow;
-    private float _horizontalInput;
-    private Rigidbody2D _rigidbody2D;
-    public float speed;
-    [HideInInspector] public float currentSpeed;
+    [SerializeField] private float speed;
     [SerializeField] private float jumpForce = 5;
-    private bool _isGrounded;
-    private SpriteRenderer _spriteRenderer;
     [SerializeField] private MMF_Player footstepMmfPlayer;
     [SerializeField] private MMF_Player jumpMmfPlayer;
     [SerializeField] private float footstepInterval = 0.35f;
-    private float _footstepTimer;
-    private Animator _animator;
     public Animator shadowAnimator;
-    public void Awake()
+    [HideInInspector] public bool movementLocked;
+
+    private float _horizontalInput;
+    private float _footstepTimer;
+    private bool _isGrounded;
+    private int _groundMask;
+    private Rigidbody2D _rigidbody2D;
+    private Collider2D _collider2D;
+    private SpriteRenderer _spriteRenderer;
+    private Animator _animator;
+
+    private void Awake()
     {
-        currentSpeed = speed;
-        _spriteRenderer = GetComponent<SpriteRenderer>();
-        controls = new Controls();
-        controls.Player.Move.performed += OnMovePerformed;
-        controls.Player.Move.canceled += OnMoveCanceled;
-        controls.Player.Jump.performed += OnJumpPerformed;
         _rigidbody2D = GetComponent<Rigidbody2D>();
+        _collider2D = GetComponent<Collider2D>();
+        _spriteRenderer = GetComponent<SpriteRenderer>();
         _animator = GetComponent<Animator>();
+        _groundMask = LayerMask.GetMask("Ground");
     }
-    private void OnEnable()
+
+    public void SetMoveInput(float horizontal) => _horizontalInput = horizontal;
+
+    public void TryJump()
     {
-        controls.Player.Enable();
-    }
-    private void OnDisable()
-    {
-        controls.Player.Disable();
-    }
-    private void OnDestroy()
-    {
-        controls.Player.Move.performed -= OnMovePerformed;
-        controls.Player.Move.canceled -= OnMoveCanceled;
-        controls.Player.Jump.performed -= OnJumpPerformed;
-    }
-    private void OnMovePerformed(InputAction.CallbackContext context)
-    {
-        _horizontalInput = context.ReadValue<Vector2>().x;
-    }
-    private void OnMoveCanceled(InputAction.CallbackContext context)
-    {
-        _horizontalInput = 0f;
-    }
-    private void OnJumpPerformed(InputAction.CallbackContext context)
-    {
-        if (_isGrounded)
-            Jump();
-    }
-    private void Jump()
-    {
+        if (!_isGrounded) return;
         _rigidbody2D.linearVelocity = new Vector2(_rigidbody2D.linearVelocity.x, jumpForce);
         jumpMmfPlayer.PlayFeedbacks();
-        _animator.SetTrigger("isJumping");
-        shadowAnimator.SetTrigger("isJumping");
+        SetTrigger(IsJumpingHash);
     }
+
+    public void SetActive(bool active)
+    {
+        _animator.SetBool(IsActiveHash, active);
+        shadowAnimator.SetBool(IsActiveHash, active);
+    }
+
     private void Update()
     {
-        _isGrounded = Physics2D.IsTouchingLayers(_rigidbody2D.GetComponent<Collider2D>(), LayerMask.GetMask("Ground"));
+        _isGrounded = Physics2D.IsTouchingLayers(_collider2D, _groundMask);
+        float currentSpeed = movementLocked ? 0f : speed;
         _rigidbody2D.linearVelocity = new Vector2(_horizontalInput * currentSpeed, _rigidbody2D.linearVelocity.y);
-        if (_horizontalInput > 0)
+        if (!Mathf.Approximately(_horizontalInput, 0f))
         {
-            _spriteRenderer.flipX = false;
-            playerShadow.flipX = false;
+            bool facingLeft = _horizontalInput < 0f;
+            _spriteRenderer.flipX = facingLeft;
+            playerShadow.flipX = facingLeft;
         }
-        else if (_horizontalInput < 0)
-        {
-            _spriteRenderer.flipX = true;
-            playerShadow.flipX = true;
-        }
-        
+
         float verticalVelocity = _rigidbody2D.linearVelocity.y;
         if (Mathf.Approximately(verticalVelocity, 0f))
-        {
-            _animator.SetInteger("JumpFrame", 2);
-            shadowAnimator.SetInteger("JumpFrame", 2);
-        }
+            SetInteger(JumpFrameHash, 2);
         else if (verticalVelocity < 0f)
-        {
-            _animator.SetInteger("JumpFrame", 1);
-            shadowAnimator.SetInteger("JumpFrame", 1);
-        }
+            SetInteger(JumpFrameHash, 1);
 
-        UpdateFootsteps();
+        UpdateFootsteps(currentSpeed);
     }
 
-    private void UpdateFootsteps()
+    private void UpdateFootsteps(float currentSpeed)
     {
         bool isWalking = _isGrounded && currentSpeed > 0f && !Mathf.Approximately(_horizontalInput, 0f);
         if (!isWalking)
@@ -105,5 +84,17 @@ public class PlayerController : MonoBehaviour
         if (_footstepTimer > 0f) return;
         footstepMmfPlayer.PlayFeedbacks();
         _footstepTimer = footstepInterval;
+    }
+
+    private void SetInteger(int hash, int value)
+    {
+        _animator.SetInteger(hash, value);
+        shadowAnimator.SetInteger(hash, value);
+    }
+
+    private void SetTrigger(int hash)
+    {
+        _animator.SetTrigger(hash);
+        shadowAnimator.SetTrigger(hash);
     }
 }

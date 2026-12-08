@@ -1,76 +1,71 @@
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+// Lets a character use the light switch it stands next to. Input comes from CharacterManager.
 public class LightController : MonoBehaviour
 {
-    public enum PlayerState
-    {
-        Idle,
-        Interacting
-    }
-    public PlayerState playerState = PlayerState.Idle;
-    
-    [HideInInspector] public Controls controls;
-    public LightSwitch lightSwitch;
+    public LightSwitch ActiveSwitch { get; private set; }
+    public bool IsInteracting => ActiveSwitch != null;
+    public event Action<LightController> InteractionChanged;
+
+    private LightSwitch _nearbySwitch;
+    private PlayerController _player;
+    private BatController _bat;
 
     private void Awake()
     {
-        controls = new Controls();
-        controls.Player.Interaction.performed += MechanismActivation;
-        controls.Player.RotateLight.performed += RotateLight;
-        controls.Player.RotateLight.canceled += CancelLightRotation;
-    }
-    
-    private void OnEnable()
-    {
-        controls.Player.Enable();
-    }
-    private void OnDisable()
-    {
-        controls.Player.Disable();
-    }
-    
-    private void OnDestroy()
-    {
-        controls.Player.Interaction.performed -= MechanismActivation;
-        controls.Player.RotateLight.performed -= RotateLight;
-        controls.Player.RotateLight.canceled -= CancelLightRotation;
+        _player = GetComponent<PlayerController>();
+        _bat = GetComponent<BatController>();
     }
 
-    private void MechanismActivation(InputAction.CallbackContext context)
+    public void ToggleSwitch()
     {
-        if (lightSwitch == null) return;
-        lightSwitch.MechanismActivation(gameObject);
+        LightSwitch target = IsInteracting ? ActiveSwitch : _nearbySwitch;
+        if (target != null)
+            target.Toggle(this);
     }
-    
-    private void RotateLight(InputAction.CallbackContext context)
+
+    public void StopInteracting()
     {
-        if (playerState is PlayerState.Interacting)
-        {
-            lightSwitch.objectIsRotating = true;
-            lightSwitch.lightRotation = context.ReadValue<Vector2>().x;
-        }
+        if (IsInteracting)
+            ActiveSwitch.Toggle(this);
     }
-    
-    private void CancelLightRotation(InputAction.CallbackContext context)
+
+    // Called by LightSwitch when this character starts (lightSwitch set) or stops (null) using it.
+    public void SetActiveSwitch(LightSwitch lightSwitch)
     {
-        if (lightSwitch == null) return;
-        lightSwitch.objectIsRotating = false;
+        ActiveSwitch = lightSwitch;
+        if (_player != null) _player.movementLocked = IsInteracting;
+        if (_bat != null) _bat.movementLocked = IsInteracting;
+        InteractionChanged?.Invoke(this);
     }
-    
+
+    public void RotateLight(float direction)
+    {
+        if (!IsInteracting) return;
+        ActiveSwitch.objectIsRotating = true;
+        ActiveSwitch.lightRotation = direction;
+    }
+
+    public void StopRotatingLight()
+    {
+        if (!IsInteracting) return;
+        ActiveSwitch.objectIsRotating = false;
+        ActiveSwitch.lightRotation = 0f;
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
-        LightSwitch lightSwitch = other.GetComponent<LightSwitch>();
-        if (lightSwitch == null) return;
-        this.lightSwitch = lightSwitch;
-        this.lightSwitch.DisplayText(1);
+        if (!other.TryGetComponent(out LightSwitch lightSwitch)) return;
+        _nearbySwitch = lightSwitch;
+        lightSwitch.DisplayText(true);
     }
-    
+
     private void OnTriggerExit2D(Collider2D other)
     {
-        LightSwitch lightSwitch = other.GetComponent<LightSwitch>();
-        if (lightSwitch == null) return;
-        this.lightSwitch.DisplayText(0);
-        this.lightSwitch = null;
+        if (!other.TryGetComponent(out LightSwitch lightSwitch)) return;
+        lightSwitch.DisplayText(false);
+        if (_nearbySwitch == lightSwitch)
+            _nearbySwitch = null;
     }
 }
