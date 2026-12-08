@@ -3363,9 +3363,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 590893922}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 84b7cac5773f4cf41822cb0aa3983c86, type: 3}
+  m_Script: {fileID: 11500000, guid: 2d973e1f662c21645864379193b6cdbf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  restartLevel: 1
+  mmfPlayer: {fileID: 0}
 --- !u!43 &614503743
 Mesh:
   m_ObjectHideFlags: 0
