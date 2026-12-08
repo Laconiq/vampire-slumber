@@ -433,6 +433,10 @@ namespace VFolders
 
             EditorApplication.delayCall += EditorApplication.RepaintProjectWindow; // to show icons that will be generated in update
 
+
+
+            justOpened = false;
+
         }
 
         static float iconSize => 14;
@@ -721,6 +725,7 @@ namespace VFolders
 
         public static VFoldersPaletteWindow instance;
 
+        public bool justOpened = true;
 
 
 
