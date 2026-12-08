@@ -85,3 +85,6 @@ Assets/Feel/NiceVibrations/OlderVersions/v3.9/NiceVibrations-v-3-9-0.unitypackag
 Assets/Editor/PortfolioWebGLBuilder.cs
 Assets/Editor/PortfolioWebGLBuilder.cs.meta
 Assets/Editor.meta
+
+# Runtime state of the unity CLI (run-in-background override toggled by commands)
+/UserSettings/Packages/com.unity.pipeline/
