@@ -43,18 +43,10 @@ public class LevelsManager : MonoBehaviour
         }
     }
 
-    private void GoToLevel(int i)
-    {
-        if (i < 0 || i >= levels.Count) return;
-        _currentLevel = i;
-        MoveCharactersToCurrentLevel();
-    }
-
     public void GoToNextLevel()
     {
         if (_currentLevel >= levels.Count - 1)
         {
-            Debug.Log("Affichage des crédits !");
             credits.SetActive(true);
             StartCoroutine(ReturnToMainMenuAfterDelay());
         }
@@ -62,7 +54,6 @@ public class LevelsManager : MonoBehaviour
         {
             _currentLevel++;
             MoveCharactersToCurrentLevel();
-            Debug.Log("Passage au niveau suivant : " + (_currentLevel + 1));
         }
     }
 

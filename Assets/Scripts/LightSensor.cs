@@ -1,7 +1,6 @@
 using MoreMountains.Feedbacks;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.U2D;
 
 public class LightSensor : MonoBehaviour
 {
