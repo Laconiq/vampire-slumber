@@ -28,7 +28,13 @@ public class CharacterManager : MonoBehaviour
         _controls.Game.SwitchCharacter.performed += OnSwitchCharacterPerformed;
         _controls.Game.Options.performed += OnOptionsPerformed;
         _mmfPlayer = GetComponent<MMF_Player>();
-}
+    }
+
+    private void Start()
+    {
+        // Seul le personnage actif (le vampire au départ) doit pouvoir interagir avec les leviers.
+        batCharacter.GetComponent<LightController>().controls.Disable();
+    }
 
     private void OnEnable()
     {

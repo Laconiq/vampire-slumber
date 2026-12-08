@@ -5,7 +5,6 @@ public class PlayerController : MonoBehaviour
 {
     [HideInInspector] public Controls controls;
     [SerializeField] private SpriteRenderer playerShadow;
-    public PlayerInput playerInput;
     private float _horizontalInput;
     private Rigidbody2D _rigidbody2D;
     public float speed;
@@ -15,6 +14,8 @@ public class PlayerController : MonoBehaviour
     private SpriteRenderer _spriteRenderer;
     [SerializeField] private MMF_Player footstepMmfPlayer;
     [SerializeField] private MMF_Player jumpMmfPlayer;
+    [SerializeField] private float footstepInterval = 0.35f;
+    private float _footstepTimer;
     private Animator _animator;
     public Animator shadowAnimator;
     public void Awake()
@@ -26,7 +27,6 @@ public class PlayerController : MonoBehaviour
         controls.Player.Move.canceled += OnMoveCanceled;
         controls.Player.Jump.performed += OnJumpPerformed;
         _rigidbody2D = GetComponent<Rigidbody2D>();
-        playerInput = GetComponent<PlayerInput>();
         _animator = GetComponent<Animator>();
     }
     private void OnEnable()
@@ -41,6 +41,7 @@ public class PlayerController : MonoBehaviour
     {
         controls.Player.Move.performed -= OnMovePerformed;
         controls.Player.Move.canceled -= OnMoveCanceled;
+        controls.Player.Jump.performed -= OnJumpPerformed;
     }
     private void OnMovePerformed(InputAction.CallbackContext context)
     {
@@ -77,22 +78,32 @@ public class PlayerController : MonoBehaviour
             playerShadow.flipX = true;
         }
         
-        switch (_rigidbody2D.linearVelocity.y)
+        float verticalVelocity = _rigidbody2D.linearVelocity.y;
+        if (Mathf.Approximately(verticalVelocity, 0f))
         {
-            case 0:
-                _animator.SetInteger("JumpFrame", 2);
-                shadowAnimator.SetInteger("JumpFrame", 2);
-                break;
-            case < 0:
-                _animator.SetInteger("JumpFrame", 1);
-                shadowAnimator.SetInteger("JumpFrame", 1);
-                break;
+            _animator.SetInteger("JumpFrame", 2);
+            shadowAnimator.SetInteger("JumpFrame", 2);
         }
-        
+        else if (verticalVelocity < 0f)
+        {
+            _animator.SetInteger("JumpFrame", 1);
+            shadowAnimator.SetInteger("JumpFrame", 1);
+        }
+
+        UpdateFootsteps();
     }
-    public void PlayFootstepFeedback()
+
+    private void UpdateFootsteps()
     {
+        bool isWalking = _isGrounded && currentSpeed > 0f && !Mathf.Approximately(_horizontalInput, 0f);
+        if (!isWalking)
+        {
+            _footstepTimer = 0f;
+            return;
+        }
+        _footstepTimer -= Time.deltaTime;
+        if (_footstepTimer > 0f) return;
         footstepMmfPlayer.PlayFeedbacks();
+        _footstepTimer = footstepInterval;
     }
-    
 }
