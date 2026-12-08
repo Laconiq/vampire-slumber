@@ -17,7 +17,8 @@ plateformes. Le vampire doit atteindre le cercueil de chaque niveau (7 niveaux).
   personnage ou la lumière qu'il bouge.
 - Niveaux : `LevelsManager` (liste de `Level`, spawns), `LevelTrigger` (cercueil : niveau suivant ;
   `restartLevel` pour le vide : retour au spawn), `LightSensor` (ouvre une porte tant qu'un rayon le touche).
-- Les effets (sons, tremblements) passent encore par le plugin Feel (`MMF_Player`).
+- Effets (`Scripts/Feedback/`, Feel a été retiré) : `SoundPlayer` (un son au hasard sur son `AudioSource`),
+  `ScaleBounce` (compression du saut, pulsation de la chauve-souris), `FloatMotion` (flottement des cercueils et du titre).
 - Tout le code est dans `Assembly-CSharp` (pas d'asmdef) ; le code d'éditeur dans `Assets/Scripts/Editor/`.
 
 ## Piloter l'Éditeur : CLI `unity`
