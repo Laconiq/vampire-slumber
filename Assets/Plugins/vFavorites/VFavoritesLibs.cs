@@ -758,22 +758,6 @@ namespace VFavorites.Libs
         #region Objects
 
 
-        public static Object[] FindObjects(Type type)
-        {
-#if UNITY_2023_1_OR_NEWER
-            return Object.FindObjectsByType(type, FindObjectsSortMode.None);
-#else
-            return Object.FindObjectsOfType(type);
-#endif
-        }
-        public static T[] FindObjects<T>() where T : Object
-        {
-#if UNITY_2023_1_OR_NEWER
-            return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
-#else
-            return Object.FindObjectsOfType<T>();
-#endif
-        }
 
         public static void Destroy(this Object r)
         {
@@ -1137,8 +1121,8 @@ namespace VFavorites.Libs
 
 
 
-        public static void RemoveEditorErrors() => removeEditorErrorsMethod.Invoke(null, new object[] { 1 });
-        static MethodInfo removeEditorErrorsMethod = System.AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(r => r.GetName().ToString().Contains("UnityEditor.CoreModule")).GetTypes().First(r => r.Name.Contains("LogEntry")).GetMethod("RemoveLogEntriesByMode", BindingFlags.Static | BindingFlags.NonPublic);
+        // public static void RemoveEditorErrors() => removeEditorErrorsMethod.Invoke(null, new object[] { 1 });
+        // static MethodInfo removeEditorErrorsMethod = System.AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(r => r.GetName().ToString().Contains("UnityEditor.CoreModule")).GetTypes().First(r => r.Name.Contains("LogEntry")).GetMethod("RemoveLogEntriesByMode", BindingFlags.Static | BindingFlags.NonPublic);
 
 
 
@@ -1464,9 +1448,20 @@ namespace VFavorites.Libs
 
         public static WrappedEvent Wrap(this Event e) => new(e);
 
-        public static WrappedEvent curEvent => _curEvent ??= typeof(Event).GetFieldValue<Event>("s_Current").Wrap();
+        public static WrappedEvent curEvent
+        {
+            get
+            {
+#if UNITY_6000_7_OR_NEWER
+                return _curEvent ??= t_EventIMGUIBindings.GetFieldValue<Event>("s_Current").Wrap();
+#else
+                return _curEvent ??= typeof(Event).GetFieldValue<Event>("s_Current").Wrap();
+#endif
+            }
+        }
         static WrappedEvent _curEvent;
 
+        static Type t_EventIMGUIBindings = typeof(GUIUtility).Assembly.GetType("UnityEngine.EventIMGUIBindings");
 
 
 
