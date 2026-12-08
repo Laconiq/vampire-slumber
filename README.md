@@ -17,7 +17,7 @@ Votre mission est de résoudre des puzzles complexes en jouant avec les interact
 
 ## 📥 Installation
 
-1. Téléchargez le projet depuis [GitHub](https://github.com/votre-repo).
+1. Téléchargez le projet depuis [GitHub](https://github.com/Laconiq/vampire-slumber).
 2. Lancez le fichier Unity correspondant à la version utilisée pour le développement (6.x ou ultérieure).
 3. Appuyez sur **Play** dans l’éditeur Unity pour jouer !
 
