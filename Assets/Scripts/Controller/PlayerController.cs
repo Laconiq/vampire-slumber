@@ -1,4 +1,3 @@
-using MoreMountains.Feedbacks;
 using UnityEngine;
 
 // The vampire. Input comes from CharacterManager.
@@ -11,8 +10,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private SpriteRenderer playerShadow;
     [SerializeField] private float speed;
     [SerializeField] private float jumpForce = 5;
-    [SerializeField] private MMF_Player footstepMmfPlayer;
-    [SerializeField] private MMF_Player jumpMmfPlayer;
+    [SerializeField] private SoundPlayer footstepSound;
+    [SerializeField] private SoundPlayer jumpSound;
+    [SerializeField] private ScaleBounce jumpBounce;
     [SerializeField] private float footstepInterval = 0.35f;
     public Animator shadowAnimator;
     [HideInInspector] public bool movementLocked;
@@ -41,7 +41,8 @@ public class PlayerController : MonoBehaviour
     {
         if (!_isGrounded) return;
         _rigidbody2D.linearVelocity = new Vector2(_rigidbody2D.linearVelocity.x, jumpForce);
-        jumpMmfPlayer.PlayFeedbacks();
+        jumpSound.Play();
+        jumpBounce.Play();
         SetTrigger(IsJumpingHash);
     }
 
@@ -82,7 +83,7 @@ public class PlayerController : MonoBehaviour
         }
         _footstepTimer -= Time.deltaTime;
         if (_footstepTimer > 0f) return;
-        footstepMmfPlayer.PlayFeedbacks();
+        footstepSound.Play();
         _footstepTimer = footstepInterval;
     }
 

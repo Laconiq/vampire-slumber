@@ -1,11 +1,10 @@
-using MoreMountains.Feedbacks;
 using UnityEngine;
 
 // The bat. Input comes from CharacterManager.
 public class BatController : MonoBehaviour
 {
     [SerializeField] private float speed;
-    [SerializeField] private MMF_Player moveMmfPlayer;
+    [SerializeField] private ScaleBounce moveBounce;
     [HideInInspector] public bool movementLocked;
 
     private Rigidbody2D _rigidbody2D;
@@ -24,10 +23,10 @@ public class BatController : MonoBehaviour
         _moveInput = input;
         if (input == Vector2.zero)
         {
-            if (wasMoving) moveMmfPlayer.StopFeedbacks();
+            if (wasMoving) moveBounce.Stop();
             return;
         }
-        if (!wasMoving) moveMmfPlayer.PlayFeedbacks();
+        if (!wasMoving) moveBounce.Play();
         if (!Mathf.Approximately(input.x, 0f))
             _spriteRenderer.flipX = input.x < 0f;
     }

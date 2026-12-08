@@ -1,4 +1,3 @@
-using MoreMountains.Feedbacks;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -14,7 +13,7 @@ public class LightSensor : MonoBehaviour
 
     private int _raycastLayer;
     private int _activeLightCount;
-    private MMF_Player _mmfPlayer;
+    private SoundPlayer _sound;
     private BoxCollider2D _boxCollider2D;
     private Animator _animator;
     private Animator _animatorShadow;
@@ -22,7 +21,7 @@ public class LightSensor : MonoBehaviour
     private void Awake()
     {
         _raycastLayer = LayerMask.NameToLayer("Raycast");
-        _mmfPlayer = GetComponent<MMF_Player>();
+        _sound = GetComponent<SoundPlayer>();
         _boxCollider2D = objectToEnable.GetComponent<BoxCollider2D>();
         _animator = objectToEnable.GetComponent<Animator>();
         _animatorShadow = objectToEnable.transform.GetChild(0).GetComponent<Animator>();
@@ -51,6 +50,6 @@ public class LightSensor : MonoBehaviour
         _animatorShadow.SetBool(IsEnableHash, isEnabled);
         _light2D.intensity = isEnabled ? maxIntensity : minIntensity;
         if (isEnabled)
-            _mmfPlayer.PlayFeedbacks();
+            _sound.Play();
     }
 }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using MoreMountains.Feedbacks;
 
 public class LightSwitch : MonoBehaviour
 {
@@ -10,8 +9,8 @@ public class LightSwitch : MonoBehaviour
 
     public GameObject associatedLight;
     [SerializeField] private GameObject _text;
-    [SerializeField] private MMF_Player onMmfPlayer;
-    [SerializeField] private MMF_Player offMmfPlayer;
+    [SerializeField] private SoundPlayer onSound;
+    [SerializeField] private SoundPlayer offSound;
     [HideInInspector] public float lightRotation;
     [HideInInspector] public bool objectIsRotating;
 
@@ -40,7 +39,7 @@ public class LightSwitch : MonoBehaviour
         LightController character = user != null ? user : _user;
         bool used = user != null;
         _user = user;
-        (used ? onMmfPlayer : offMmfPlayer).PlayFeedbacks();
+        (used ? onSound : offSound).Play();
         if (!used)
         {
             lightRotation = 0f;

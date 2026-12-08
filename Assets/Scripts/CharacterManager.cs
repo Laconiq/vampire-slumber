@@ -1,4 +1,3 @@
-using MoreMountains.Feedbacks;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +7,7 @@ public class CharacterManager : MonoBehaviour
     [SerializeField] private GameObject optionsCanvas;
 
     private Controls _controls;
-    private MMF_Player _switchMmfPlayer;
+    private SoundPlayer _switchSound;
     private CameraController _camera;
     private LightController _vampireLight;
     private LightController _batLight;
@@ -25,7 +24,7 @@ public class CharacterManager : MonoBehaviour
         _vampireLight = Vampire.GetComponent<LightController>();
         _batLight = Bat.GetComponent<LightController>();
         _camera = FindAnyObjectByType<CameraController>();
-        _switchMmfPlayer = GetComponent<MMF_Player>();
+        _switchSound = GetComponent<SoundPlayer>();
 
         _vampireLight.InteractionChanged += OnInteractionChanged;
         _batLight.InteractionChanged += OnInteractionChanged;
@@ -75,7 +74,7 @@ public class CharacterManager : MonoBehaviour
 
     private void OnSwitchCharacter(InputAction.CallbackContext context)
     {
-        _switchMmfPlayer.PlayFeedbacks();
+        _switchSound.Play();
         ActiveLight.StopInteracting();
         IsVampireActive = !IsVampireActive;
         ApplyActiveCharacter();
