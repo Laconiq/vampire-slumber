@@ -1,3 +1,4 @@
+using Laconiq.Core;
 using UnityEngine;
 
 // The vampire. Input comes from CharacterManager.
@@ -18,7 +19,7 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public bool movementLocked;
 
     private float _horizontalInput;
-    private float _footstepTimer;
+    private Cooldown _footsteps;
     private bool _isGrounded;
     private int _groundMask;
     private Rigidbody2D _rigidbody2D;
@@ -33,6 +34,7 @@ public class PlayerController : MonoBehaviour
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _animator = GetComponent<Animator>();
         _groundMask = LayerMask.GetMask("Ground");
+        _footsteps = new Cooldown(footstepInterval);
     }
 
     public void SetMoveInput(float horizontal) => _horizontalInput = horizontal;
@@ -77,14 +79,9 @@ public class PlayerController : MonoBehaviour
     {
         bool isWalking = _isGrounded && currentSpeed > 0f && !Mathf.Approximately(_horizontalInput, 0f);
         if (!isWalking)
-        {
-            _footstepTimer = 0f;
-            return;
-        }
-        _footstepTimer -= Time.deltaTime;
-        if (_footstepTimer > 0f) return;
-        footstepSound.Play();
-        _footstepTimer = footstepInterval;
+            _footsteps.Reset(); // the first step of a walk sounds at once
+        else if (_footsteps.TryUse())
+            footstepSound.Play();
     }
 
     private void SetInteger(int hash, int value)
