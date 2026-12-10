@@ -43,13 +43,17 @@ Compilation : `unity command script recompile` puis `unity --json command consol
 
 ```bash
 unity command editor.playmode start
-unity command vampire_tests        # 27 vérifications, code de sortie 0 si tout passe
+unity command vampire_tests        # 38 vérifications, code de sortie 0 si tout passe
 unity command editor.playmode stop
 ```
 
 `vampire_tests` (`Assets/Scripts/Editor/VampirePipelineCommands.cs`) recharge `MainScene` et joue
-au clavier virtuel : déplacements, changement de personnage (Q), leviers (E, rotation A/D), pause,
-touche changée (rebind), vide, cercueil. Il ne démarre pas le Play Mode lui-même : l'entrée en Play Mode recharge le domaine et
+au clavier et à la manette virtuels : déplacements, changement de personnage (Q), leviers (E, rotation
+A/D), pause, touche changée (rebind), puis à la manette : pause par Start, menus au D-Pad, rebind
+d'un bouton dans l'écran Controls, vide, cercueil. UI Toolkit ignore la navigation quand la Game
+view n'a pas le focus : le test la lui donne, et si Unity n'est pas l'application au premier plan,
+les 8 vérifications de menus à la manette sortent en `SKIP` (pas en échec). Pour les jouer, mettre
+Unity au premier plan avant de lancer la commande. Il ne démarre pas le Play Mode lui-même : l'entrée en Play Mode recharge le domaine et
 couperait la commande.
 
 ## Pièges

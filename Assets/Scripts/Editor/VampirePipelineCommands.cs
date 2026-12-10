@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Laconiq.Core;
 using Laconiq.Input;
 using Unity.Cinemachine;
 using Unity.Pipeline.Commands;
@@ -18,7 +19,7 @@ public static class VampirePipelineCommands
     private const string GlobalGroup = "global";
     private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
 
-    [CliGroupCommand(GlobalGroup, "Play-mode end-to-end test: reloads MainScene and drives both characters with a virtual keyboard (move, switch character, light switches, void, coffin). Needs Play Mode: run `unity command editor.playmode start` first.", Name = "vampire_tests")]
+    [CliGroupCommand(GlobalGroup, "Play-mode end-to-end test: reloads MainScene and drives both characters with a virtual keyboard and gamepad (move, switch character, light switches, pause, rebind, void, coffin). Needs Play Mode: run `unity command editor.playmode start` first.", Name = "vampire_tests")]
     internal static async Task<ExitCode> RunTests(CommandContext cmd)
     {
         if (!EditorApplication.isPlaying)
@@ -35,6 +36,7 @@ public static class VampirePipelineCommands
         settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
         settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
         run.Keyboard = InputSystem.AddDevice<Keyboard>("VampireTestsKeyboard");
+        run.Gamepad = InputSystem.AddDevice<Gamepad>("VampireTestsGamepad");
         try
         {
             SceneManager.LoadScene("MainScene");
@@ -44,18 +46,28 @@ public static class VampirePipelineCommands
         finally
         {
             InputSystem.RemoveDevice(run.Keyboard);
+            InputSystem.RemoveDevice(run.Gamepad);
             settings.editorInputBehaviorInPlayMode = previousEditorBehavior;
             settings.backgroundBehavior = previousBackgroundBehavior;
         }
 
-        cmd.Log.Info($"{run.Passed} passed, {run.Failed} failed.");
+        cmd.Log.Info($"{run.Passed} passed, {run.Failed} failed, {run.Skipped} skipped.");
         return run.Failed == 0 ? ExitCode.Success : ExitCode.Failed;
     }
 
     private class TestRun
     {
+        private static readonly string[] MenuGamepadChecks =
+        {
+            "gamepad: the D-Pad moves through the pause menu", "gamepad: A opens the Controls screen",
+            "gamepad: the D-Pad moves through the Controls screen",
+            "gamepad: A on a key waits for a button", "gamepad: the pressed button replaces Jump",
+            "gamepad: Start leaves the Controls screen", "gamepad: Start resumes", "gamepad: the rebound button (RB) jumps",
+        };
+
         private readonly CommandContext _cmd;
         public Keyboard Keyboard;
+        public Gamepad Gamepad;
         public int Passed;
         public int Failed;
 
@@ -82,10 +94,77 @@ public static class VampirePipelineCommands
 
         private Task Tap(Key key) => Hold(key, 0.08f);
 
+        private async Task Hold(GamepadButton button, float seconds)
+        {
+            InputSystem.QueueStateEvent(Gamepad, new GamepadState(button));
+            await Wait(seconds);
+            InputSystem.QueueStateEvent(Gamepad, new GamepadState());
+            await Wait(0.2f);
+        }
+
+        private Task Press(GamepadButton button) => Hold(button, 0.1f);
+
+        public int Skipped;
+
+        // A check that cannot run here, said in the results instead of failing
+        private void Skip(string name, string reason)
+        {
+            Skipped++;
+            _cmd.Result.WriteRecord(new { result = "SKIP", check = name, detail = reason });
+            Debug.LogWarning($"vampire_tests SKIP: {name} ({reason})");
+        }
+
         private void Check(string name, bool ok, object detail = null)
         {
             if (ok) Passed++; else Failed++;
+            // The CLI drops the records of a failed command: the console keeps what failed
+            if (!ok) Debug.LogWarning($"vampire_tests FAIL: {name} ({detail})");
             _cmd.Result.WriteRecord(new { result = ok ? "PASS" : "FAIL", check = name, detail = detail?.ToString() ?? "" });
+        }
+
+        // The label of the Controls line whose key has the focus
+        private static string FocusedRow(GameHud hud)
+        {
+            var root = hud.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement;
+            for (var element = root.focusController.focusedElement as UnityEngine.UIElements.VisualElement; element != null; element = element.parent)
+                if (element.ClassListContains(RebindView.RowClass))
+                    return UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(element, className: RebindView.LabelClass)?.text;
+            return null;
+        }
+
+        // From the pause opened with Start: through the menu to the Controls screen, a button rebound, back to the game
+        private async Task GamepadMenus(GameHud hud, PlayerController vampire)
+        {
+            string first = hud.FocusedName;
+            await Press(GamepadButton.DpadDown);
+            await Press(GamepadButton.DpadDown);
+            Check("gamepad: the D-Pad moves through the pause menu", hud.FocusedName == "open-controls", $"{first} -> {hud.FocusedName}");
+            await Press(GamepadButton.South);
+            await Wait(0.3f);
+            Check("gamepad: A opens the Controls screen", hud.CurrentScreen == "controls", hud.CurrentScreen);
+
+            // The view shows the gamepad's keys: down to the Jump line
+            for (int i = 0; i < 6 && FocusedRow(hud) != "Jump"; i++)
+                await Press(GamepadButton.DpadDown);
+            string focused = FocusedRow(hud);
+            Check("gamepad: the D-Pad moves through the Controls screen", focused == "Jump", focused);
+            await Press(GamepadButton.South);
+            await Wait(0.2f);
+            Check("gamepad: A on a key waits for a button", Rebinder.IsListening, focused);
+            await Press(GamepadButton.RightShoulder);
+            await Wait(0.5f);
+            InputAction padJump = InputBindings.FindAction("Player/Jump");
+            string jumpPath = padJump.bindings[InputBindings.FindBinding(padJump, InputBindings.GamepadScheme)].effectivePath;
+            Check("gamepad: the pressed button replaces Jump", jumpPath == "<Gamepad>/rightShoulder", jumpPath);
+
+            await Press(GamepadButton.Start);
+            Check("gamepad: Start leaves the Controls screen", hud.CurrentScreen == "paused", hud.CurrentScreen);
+            await Press(GamepadButton.Start);
+            Check("gamepad: Start resumes", !hud.IsPaused);
+            await Wait(0.5f);
+            float padY = vampire.transform.position.y;
+            await Hold(GamepadButton.RightShoulder, 0.1f);
+            Check("gamepad: the rebound button (RB) jumps", vampire.transform.position.y > padY + 0.2f, (vampire.transform.position.y - padY).ToString("F2"));
         }
 
         public async Task Scenario()
@@ -185,6 +264,47 @@ public static class VampirePipelineCommands
             {
                 InputBindings.Apply(InputBindings.Reference, savedKeys);
                 InputBindings.Save();
+            }
+            await Wait(1f);
+
+            // Gamepad: play, pause with Start, move through the menus, rebind a button in the Controls screen
+            savedKeys = InputBindings.OverridesJson;
+            try
+            {
+                float padX = vampire.transform.position.x;
+                await Hold(GamepadButton.DpadRight, 0.5f);
+                Check("gamepad: the D-Pad moves the vampire", vampire.transform.position.x > padX + 0.4f, (vampire.transform.position.x - padX).ToString("F2"));
+                await Wait(0.5f);
+                float padY = vampire.transform.position.y;
+                await Hold(GamepadButton.South, 0.1f);
+                Check("gamepad: A jumps", vampire.transform.position.y > padY + 0.2f, (vampire.transform.position.y - padY).ToString("F2"));
+                await Wait(1f);
+
+                await Press(GamepadButton.Start);
+                Check("gamepad: Start pauses", hud.IsPaused);
+                await Wait(0.3f);
+                // UI Toolkit drops the navigation events while the application is in the background (the CLI
+                // usually runs with Unity unfocused): the menus can only be tested with Unity in front
+                // In the Editor the application is focused when the Game view is
+                if (!Application.isFocused)
+                {
+                    EditorWindow.FocusWindowIfItsOpen(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView"));
+                    await Wait(0.3f);
+                }
+                if (Application.isFocused)
+                    await GamepadMenus(hud, vampire);
+                else
+                {
+                    foreach (string menuCheck in MenuGamepadChecks)
+                        Skip(menuCheck, "Unity is not the focused application: UI Toolkit ignores navigation; bring Unity to the front and run again");
+                    await Press(GamepadButton.Start);
+                }
+            }
+            finally
+            {
+                InputBindings.Apply(InputBindings.Reference, savedKeys);
+                InputBindings.Save();
+                if (GameTime.IsPaused) GameTime.SetPaused(false);
             }
             await Wait(1f);
 

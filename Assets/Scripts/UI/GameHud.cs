@@ -23,6 +23,8 @@ public class GameHud : MonoBehaviour
 
     public string LevelText => _level.text;
     public bool IsPaused => GameTime.IsPaused;
+    public string CurrentScreen => _screens.Current;
+    public string FocusedName => (_root.focusController?.focusedElement as VisualElement)?.name;
 
     private void Awake() => GameUI.Use(GetComponent<UIDocument>());
 
