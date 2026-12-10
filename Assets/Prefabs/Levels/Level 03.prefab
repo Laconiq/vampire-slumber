@@ -4048,22 +4048,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: LightSwitch
       objectReference: {fileID: 0}
-    - target: {fileID: 451067508909732712, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -3.8114119
-      objectReference: {fileID: 0}
-    - target: {fileID: 451067508909732712, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 2.9740372
-      objectReference: {fileID: 0}
-    - target: {fileID: 2038506102598122115, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 3.7
-      objectReference: {fileID: 0}
-    - target: {fileID: 2038506102598122115, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -1.91
-      objectReference: {fileID: 0}
     - target: {fileID: 3529005911619242620, guid: fbb00d73dc9a35d46a653c6fde6f7166, type: 3}
       propertyPath: m_LocalBounds.m_Center.x
       value: -0.0055999756

@@ -6,6 +6,7 @@ public class LightSwitch : MonoBehaviour
     private const float LightRotationSpeed = 40f;
     private const float MaxUpRotation = 90f;
     private const float MaxDownRotation = 0f;
+    private const int PromptSortingOrder = 100;
 
     public GameObject associatedLight;
     [SerializeField] private GameObject _text;
@@ -49,7 +50,18 @@ public class LightSwitch : MonoBehaviour
         character.SetActiveSwitch(used ? this : null);
     }
 
-    public void DisplayText(bool visible) => _text.SetActive(visible);
+    public void DisplayText(bool visible)
+    {
+        _text.SetActive(visible);
+        if (!visible) return;
+        // WorldLabel draws on a quad it creates when enabled, in the Default sorting layer at order 0:
+        // put it above the level's sprites.
+        foreach (MeshRenderer quad in _text.GetComponentsInChildren<MeshRenderer>())
+        {
+            quad.sortingLayerID = _spriteRenderer.sortingLayerID;
+            quad.sortingOrder = PromptSortingOrder;
+        }
+    }
 
     private void Update()
     {
