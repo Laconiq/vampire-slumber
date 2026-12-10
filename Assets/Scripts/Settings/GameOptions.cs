@@ -1,5 +1,7 @@
 using Laconiq.Settings;
+using System.Collections.Generic;
 using Laconiq.UITK;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 // The options screen, the same in the main menu and in the pause: one tab per page.
@@ -18,15 +20,20 @@ public static class GameOptions
         accessibility.Rows.RemoveAll(row => row.Id is "comfort.screen-shake" or "comfort.flashes" or "comfort.reduced-impact"
             or "comfort.reduced-particles" or "comfort.text-speed");
 
-        return new OptionsScreen(panel,
-            new OptionsPage("game", "Game",
+        var pages = new List<OptionsPage>
+        {
+            new("game", "Game",
                 Options.Toggle("Level counter", GameSettings.LevelCounter),
                 Options.Toggle("Key prompts", GameSettings.KeyPrompts),
                 Options.Slider("Light speed", GameSettings.LightSpeed, value => $"x{value:0.0}"),
                 Options.Reset("Reset", GameSettings.Group, "Reset?")),
-            SettingsPages.Display(),
-            graphics,
-            SettingsPages.Audio(GameSettings.Music, GameSettings.Sfx),
-            accessibility);
+        };
+        // In a browser the page owns the window and the frame pacing: no display page
+        if (Application.platform != RuntimePlatform.WebGLPlayer)
+            pages.Add(SettingsPages.Display());
+        pages.Add(graphics);
+        pages.Add(SettingsPages.Audio(GameSettings.Music, GameSettings.Sfx));
+        pages.Add(accessibility);
+        return new OptionsScreen(panel, pages.ToArray());
     }
 }
