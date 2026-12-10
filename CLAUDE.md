@@ -1,15 +1,20 @@
 # CLAUDE.md
 
-Vampire Slumber : jeu de puzzle 2D (Spooky 2D Jam '23), Unity 6.6 (`6000.6.10f1`), URP 17.6.
+Vampire Slumber : jeu de puzzle 2D (Spooky 2D Jam '23), Unity 6.7 (`6000.7.0f1`), URP 17.7.
 On joue deux personnages à tour de rôle : le vampire (marche, saute) et la chauve-souris (vole).
 Chacun peut tourner des lumières avec les leviers ; les ombres font apparaître ou disparaître des
 plateformes. Le vampire doit atteindre le cercueil de chaque niveau (7 niveaux).
 
 ## Code (`Assets/Scripts/`)
 
-- `CharacterManager` possède **la seule** instance de `Controls` (Input System, `Controller/Controls.inputactions`)
+- `CharacterManager` possède l'instance de `Controls` qui joue (Input System, `Controller/Controls.inputactions`)
   et transmet les touches au personnage actif. Les personnages n'écoutent aucune touche eux-mêmes :
   `PlayerController.SetMoveInput/TryJump`, `BatController.SetMoveInput`.
+- Touches (`com.laconiq.input`) : `GameControls` donne la copie partagée à `GameInput.Use` et décrit
+  les lignes de l'écran de rebind (`Layout`) ; la copie de `CharacterManager` la suit par
+  `InputBindings.Track`. Cartes : `Player`, `Light` (rotation, à part pour que A/D ne soient pas en
+  conflit avec la marche), `Bat`, `Game` (changement de personnage, pause : toujours active).
+  Un nom de touche affiché passe par `GameControls.Key("Player/Interaction")`, jamais en dur.
 - Gel du vampire : une seule règle, `CharacterManager.RefreshVampireConstraints` (gelé quand la
   chauve-souris est active, sauf pendant qu'elle bouge une lumière).
 - Leviers : `LightController` (sur chaque personnage) distingue le levier à portée de celui en cours
@@ -19,6 +24,13 @@ plateformes. Le vampire doit atteindre le cercueil de chaque niveau (7 niveaux).
   `restartLevel` pour le vide : retour au spawn), `LightSensor` (ouvre une porte tant qu'un rayon le touche).
 - Effets (`Scripts/Feedback/`, Feel a été retiré) : `SoundPlayer` (un son au hasard sur son `AudioSource`),
   `ScaleBounce` (compression du saut, pulsation de la chauve-souris), `FloatMotion` (flottement des cercueils et du titre).
+- UI (UI Toolkit, `com.laconiq.uitk`, `Assets/UI/`) : `MainMenu` (titre, options, touches),
+  `GameHud` (compteur de niveau, pause par `GameTime` de core, fin), `ControlsScreen` (rebind),
+  `GameOptions` (pages d'options). Thème `VampireTheme.tss` = `LaconiqUitk.uss` (styles des
+  contrôles du package) + `Vampire.uss`. Plus de uGUI ni de TextMesh Pro.
+- Réglages (`com.laconiq.settings`, `Scripts/Settings/`) : `GameSettings` (réglages du jeu, post-effets,
+  charge `Resources/GameSettings.prefab` au démarrage : profil de qualité, volumes du `Mixer`
+  Master/Music/SFX).
 - Tout le code est dans `Assembly-CSharp` (pas d'asmdef) ; le code d'éditeur dans `Assets/Scripts/Editor/`.
 
 ## Piloter l'Éditeur : CLI `unity`
@@ -31,13 +43,13 @@ Compilation : `unity command script recompile` puis `unity --json command consol
 
 ```bash
 unity command editor.playmode start
-unity command vampire_tests        # 22 vérifications, code de sortie 0 si tout passe
+unity command vampire_tests        # 27 vérifications, code de sortie 0 si tout passe
 unity command editor.playmode stop
 ```
 
 `vampire_tests` (`Assets/Scripts/Editor/VampirePipelineCommands.cs`) recharge `MainScene` et joue
-au clavier virtuel : déplacements, changement de personnage (Q), leviers (E, rotation A/D), vide,
-cercueil. Il ne démarre pas le Play Mode lui-même : l'entrée en Play Mode recharge le domaine et
+au clavier virtuel : déplacements, changement de personnage (Q), leviers (E, rotation A/D), pause,
+touche changée (rebind), vide, cercueil. Il ne démarre pas le Play Mode lui-même : l'entrée en Play Mode recharge le domaine et
 couperait la commande.
 
 ## Pièges
@@ -48,9 +60,11 @@ couperait la commande.
   scène vide dans l'Éditeur, puis `AssetDatabase.Refresh` et rouvrir la scène.
 - Renommer un champ sérialisé : renommer aussi la clé dans les prefabs et scènes (y compris les
   `propertyPath` des overrides), sinon la référence est perdue.
-- La police `Assets/Fonts/Pixel Musketeer SDF.asset` est dynamique : TMP la remplit à l'affichage.
-  `Editor/DynamicFontSaveGuard.cs` la vide avant chaque sauvegarde pour que le fichier ne change pas ;
-  si elle apparaît quand même modifiée, `git restore` la remet.
+- Les packages `com.laconiq.*` ne sont pas signés : Unity 6.7 ouvre la fenêtre « Unofficial Unity
+  Source » à chaque résolution de packages, et elle bloque le CLI (`blocked_by_dialog`) tant
+  qu'on ne l'a pas fermée à la main.
+- `com.laconiq.core` est épinglé à 0.1.4 : settings 0.2.1 déclare 0.1.1 mais a besoin de `Prefs.IsLocalKey`
+  (Laconiq/unity-packages#62).
 
 ## Git
 
