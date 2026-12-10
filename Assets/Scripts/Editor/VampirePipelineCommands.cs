@@ -98,14 +98,14 @@ public static class VampirePipelineCommands
             var batBody = bat.GetComponent<Rigidbody2D>();
             var vampireLight = vampire.GetComponent<LightController>();
             var batLight = bat.GetComponent<LightController>();
-            var levelText = (TMPro.TextMeshProUGUI)typeof(LevelsManager).GetField("levelText", Private).GetValue(levels);
+            var hud = Object.FindAnyObjectByType<GameHud>();
             var levelList = (List<Level>)typeof(LevelsManager).GetField("levels", Private).GetValue(levels);
             string level1 = $"Level 1/{levelList.Count}";
 
             // Start
             Check("start: vampire active", characters.IsVampireActive);
             Check("start: vampire free, bat frozen", vampireBody.constraints == RigidbodyConstraints2D.FreezeRotation && batBody.constraints == RigidbodyConstraints2D.FreezeAll, $"{vampireBody.constraints}/{batBody.constraints}");
-            Check("start: level text", levelText.text == level1, levelText.text);
+            Check("start: level text", hud.LevelText == level1, hud.LevelText);
             Check("start: camera on vampire", camera.Follow == vampire.transform);
 
             // Vampire moves, bat does not
@@ -165,12 +165,12 @@ public static class VampirePipelineCommands
             Vector3 spawn = levelList[0].vampireSpawn.transform.position;
             vampire.transform.position = voidTrigger.GetComponent<Collider2D>().bounds.center;
             await Wait(0.3f);
-            Check("the void puts the vampire back at the spawn", Vector3.Distance(vampire.transform.position, spawn) < 1.5f && levelText.text == level1, levelText.text);
+            Check("the void puts the vampire back at the spawn", Vector3.Distance(vampire.transform.position, spawn) < 1.5f && hud.LevelText == level1, hud.LevelText);
             LevelTrigger coffin = triggers.Where(t => t != voidTrigger)
                 .OrderBy(t => Vector3.Distance(t.transform.position, spawn)).First();
             vampire.transform.position = coffin.GetComponent<Collider2D>().bounds.center;
             await Wait(0.3f);
-            Check("the coffin leads to level 2", levelText.text == $"Level 2/{levelList.Count}", levelText.text);
+            Check("the coffin leads to level 2", hud.LevelText == $"Level 2/{levelList.Count}", hud.LevelText);
         }
     }
 }

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="menu" class="screen menu">
+        <ui:Label name="title" text="Vampire Slumber" class="menu__title" />
+        <ui:Button name="start" text="Start game !" class="menu__start" />
+        <ui:Label name="credits" text="Game Made By Chloé Bigot, Simon Gosse, Bastien Okonski &amp; Loïc Thibaut" class="menu__credits" />
+    </ui:VisualElement>
+</ui:UXML>

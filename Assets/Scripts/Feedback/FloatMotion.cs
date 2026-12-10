@@ -1,31 +1,44 @@
+using System;
 using UnityEngine;
 
-// Endless floating: a sine along a direction, faded in and out over each cycle (coffins, menu title).
+// Endless floating: a sine along a direction, faded in and out over each cycle (coffins; the menu title uses the Wave).
 public class FloatMotion : MonoBehaviour
 {
+    [Serializable]
+    public class Wave
+    {
+        public Vector3 direction = Vector3.up;
+        public float range = 0.2f;
+        public float speed = 2f;
+        public float cycleDuration = 2f;
+        public AnimationCurve attenuation = new(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
+
+        public Vector3 Evaluate(float time)
+        {
+            time %= cycleDuration;
+            return direction.normalized * (Mathf.Sin(speed * time) * range * attenuation.Evaluate(time / cycleDuration));
+        }
+    }
+
     [SerializeField] private Vector3 direction = Vector3.up;
     [SerializeField] private float range = 0.2f;
     [SerializeField] private float speed = 2f;
     [SerializeField] private float cycleDuration = 2f;
-    [SerializeField] private AnimationCurve attenuation = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
+    [SerializeField] private AnimationCurve attenuation = new(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
 
-    private RectTransform _rectTransform;
+    private Wave _wave;
     private Vector3 _origin;
     private float _time;
 
     private void Start()
     {
-        _rectTransform = transform as RectTransform;
-        _origin = _rectTransform != null ? (Vector3)_rectTransform.anchoredPosition : transform.localPosition;
+        _wave = new Wave { direction = direction, range = range, speed = speed, cycleDuration = cycleDuration, attenuation = attenuation };
+        _origin = transform.localPosition;
     }
 
     private void Update()
     {
         _time = (_time + Time.deltaTime) % cycleDuration;
-        Vector3 offset = direction.normalized * (Mathf.Sin(speed * _time) * range * attenuation.Evaluate(_time / cycleDuration));
-        if (_rectTransform != null)
-            _rectTransform.anchoredPosition = _origin + offset;
-        else
-            transform.localPosition = _origin + offset;
+        transform.localPosition = _origin + _wave.Evaluate(_time);
     }
 }

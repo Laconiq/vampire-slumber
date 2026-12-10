@@ -1,0 +1,113 @@
+/* Vampire Slumber: one stylesheet for the menu, the HUD and the light switch prompts. */
+:root {
+    --orange: rgb(207, 111, 0);
+    --ink: rgb(33, 35, 36);
+    --fill-color: rgb(0, 0, 0);
+    --wipe-duration: 0.4s;
+    -unity-font-definition: url("project://database/Assets/Fonts/Pixel%20Musketeer.otf");
+    color: rgb(255, 255, 255);
+}
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Main menu */
+
+.menu {
+    background-image: url("project://database/Assets/Textures/Background.png");
+    -unity-background-scale-mode: scale-and-crop;
+    background-position-y: bottom;
+}
+
+.menu__title {
+    font-size: 200px;
+    color: var(--orange);
+    -unity-text-align: middle-center;
+    margin-bottom: 40px;
+}
+
+.menu__start {
+    width: 580px;
+    height: 110px;
+    margin: 0;
+    padding: 0;
+    font-size: 44px;
+    color: rgb(255, 255, 255);
+    background-color: var(--ink);
+    border-width: 6px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 0;
+    -unity-text-align: middle-center;
+    transition-property: color, border-color, scale;
+    transition-duration: 0.12s;
+}
+
+.menu__start:hover,
+.menu__start:focus {
+    color: var(--orange);
+    border-color: var(--orange);
+    scale: 1.05 1.05;
+}
+
+.menu__start:active {
+    scale: 0.97 0.97;
+}
+
+.menu__credits {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    font-size: 28px;
+    color: var(--ink);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* HUD */
+
+.hud__level {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-size: 48px;
+    -unity-text-align: upper-right;
+}
+
+.overlay {
+    background-color: rgb(0, 0, 0);
+}
+
+.overlay__title {
+    font-size: 220px;
+    color: var(--orange);
+    -unity-text-align: middle-center;
+}
+
+.overlay__text {
+    font-size: 48px;
+    -unity-text-align: middle-center;
+    margin-top: 40px;
+}
+
+.end__text {
+    font-size: 100px;
+    -unity-text-align: middle-center;
+}
+
+/* Key shown above a light switch (WorldLabel) */
+
+.key-prompt {
+    text-shadow: -4px 0 0 rgba(0, 0, 0, 0.78);
+}

@@ -4,11 +4,10 @@ using UnityEngine.InputSystem;
 // Owns the only Controls instance and routes input to the active character.
 public class CharacterManager : MonoBehaviour
 {
-    [SerializeField] private GameObject optionsCanvas;
-
     private Controls _controls;
     private SoundPlayer _switchSound;
     private CameraController _camera;
+    private GameHud _hud;
     private LightController _vampireLight;
     private LightController _batLight;
 
@@ -24,6 +23,7 @@ public class CharacterManager : MonoBehaviour
         _vampireLight = Vampire.GetComponent<LightController>();
         _batLight = Bat.GetComponent<LightController>();
         _camera = FindAnyObjectByType<CameraController>();
+        _hud = FindAnyObjectByType<GameHud>();
         _switchSound = GetComponent<SoundPlayer>();
 
         _vampireLight.InteractionChanged += OnInteractionChanged;
@@ -68,8 +68,8 @@ public class CharacterManager : MonoBehaviour
 
     private void OnOptions(InputAction.CallbackContext context)
     {
-        if (optionsCanvas != null)
-            optionsCanvas.SetActive(!optionsCanvas.activeSelf);
+        if (_hud != null)
+            _hud.ToggleControls();
     }
 
     private void OnSwitchCharacter(InputAction.CallbackContext context)
