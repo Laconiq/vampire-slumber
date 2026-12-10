@@ -1,5 +1,22 @@
 {
   "dependencies": {
+    "com.laconiq.core": {
+      "version": "0.1.1",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://upm.laconiq.net"
+    },
+    "com.laconiq.uitk": {
+      "version": "0.1.14",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.laconiq.core": "0.1.1",
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "url": "https://upm.laconiq.net"
+    },
     "com.unity.2d.animation": {
       "version": "17.0.4",
       "depth": 1,
