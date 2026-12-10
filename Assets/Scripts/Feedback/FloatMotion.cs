@@ -1,4 +1,5 @@
 using System;
+using Laconiq.Settings;
 using UnityEngine;
 
 // Endless floating: a sine along a direction, faded in and out over each cycle (coffins; the menu title uses the Wave).
@@ -39,6 +40,6 @@ public class FloatMotion : MonoBehaviour
     private void Update()
     {
         _time = (_time + Time.deltaTime) % cycleDuration;
-        transform.localPosition = _origin + _wave.Evaluate(_time);
+        transform.localPosition = _origin + _wave.Evaluate(_time) * ComfortSettings.MotionScale;
     }
 }

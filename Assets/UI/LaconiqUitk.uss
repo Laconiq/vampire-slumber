@@ -1,0 +1,437 @@
+/*
+ * Styles of the com.laconiq.uitk controls (options screen, tabs, rows), copied from the package's
+ * "Base Styles" sample and set to Vampire Slumber's colours: black, white, orange.
+ */
+:root {
+    --ui-text: rgb(255, 255, 255);
+    --ui-text-dim: rgba(255, 255, 255, 0.55);
+    --ui-panel: rgb(0, 0, 0);
+    --ui-row: rgba(255, 255, 255, 0.05);
+    --ui-row-focused: rgba(207, 111, 0, 0.25);
+    --ui-accent: rgb(207, 111, 0);
+    --ui-danger: rgb(232, 86, 86);
+    --ui-border: rgba(255, 255, 255, 0.16);
+
+    /* Read by the package */
+    --tick-interval: 0.08s;
+    --stagger-delay: 0.05s;
+    --confirm-duration: 3s;
+    --tooltip-delay: 0.4s;
+    --tooltip-details-size: 80;
+    --fill-color: rgb(0, 0, 0);
+    --wipe-duration: 0.4s;
+    --wipe-bands: 5;
+    --meter-track: rgba(255, 255, 255, 0.15);
+    --meter-fill: rgb(207, 111, 0);
+    --meter-width: 6;
+    --crosshair-color: rgb(236, 236, 240);
+    --crosshair-hot-color: rgb(232, 86, 86);
+}
+
+.hidden {
+    display: none;
+}
+
+/* ScreenStack: a screen is in the layout while active, and fades in once shown */
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+
+.screen--active {
+    display: flex;
+}
+
+.screen--shown {
+    opacity: 1;
+}
+
+/* UiAnim.Cascade */
+
+.reveal {
+    opacity: 0;
+    translate: 0 12px;
+    transition-property: opacity, translate;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.reveal--in {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* MenuBehaviours: the buttons of a menu-list slide in one after the other with the screen */
+
+.menu-list > Button {
+    opacity: 0;
+    translate: -24px 0;
+    transition-property: opacity, translate, background-color;
+    transition-duration: 0.3s, 0.3s, 0.1s;
+}
+
+.screen--shown .menu-list > Button {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* Option rows: Stepper, OptionCycler, SliderRow and the action button share the row */
+
+.options {
+    color: var(--ui-text);
+    font-size: 30px;
+}
+
+.options__page {
+    flex-direction: column;
+}
+
+.option-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 48px;
+    margin: 2px 0;
+    padding: 4px 16px;
+    border-radius: 0;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--ui-row);
+    color: var(--ui-text);
+    transition-property: background-color, border-color;
+    transition-duration: 0.1s;
+}
+
+.option-row:hover {
+    background-color: var(--ui-row-focused);
+}
+
+.option-row:focus,
+.option-row--focused {
+    background-color: var(--ui-row-focused);
+    border-color: var(--ui-accent);
+}
+
+.stepper__label,
+.slider-row__label {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-left;
+}
+
+.stepper__hint {
+    margin: 0 12px;
+    font-size: 22px;
+    color: var(--ui-text-dim);
+}
+
+.stepper__button {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 18px;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ui-text);
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.stepper__button:hover {
+    background-color: var(--ui-row-focused);
+    color: var(--ui-accent);
+}
+
+.stepper__button:disabled {
+    opacity: 0.25;
+}
+
+.stepper__value,
+.cycler__value {
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    transition-property: scale;
+    transition-duration: 0.12s;
+}
+
+.stepper__value {
+    min-width: 56px;
+}
+
+.cycler__value {
+    min-width: 220px;
+}
+
+.stepper__value--bump {
+    scale: 1.25 1.25;
+    color: var(--ui-accent);
+}
+
+.slider-row__slider {
+    width: 260px;
+    height: 24px;
+    margin: 0 16px 0 0;
+    padding: 0;
+}
+
+/* The slider's inner boxes get explicit sizes: the tracker and the dragger are placed in them */
+
+.slider-row__slider .unity-base-field__input {
+    flex-grow: 1;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+}
+
+.slider-row__slider #unity-drag-container {
+    flex-grow: 1;
+    height: 24px;
+}
+
+.slider-row__value {
+    font-size: 28px;
+    min-width: 64px;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-right;
+}
+
+.slider-row__slider #unity-tracker {
+    top: 9px;
+    height: 6px;
+    margin-top: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: var(--ui-border);
+}
+
+.slider-row__slider #unity-dragger {
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    margin-top: 0;
+    border-width: 0;
+    border-radius: 9px;
+    background-color: var(--ui-text);
+}
+
+.slider-row__slider:focus #unity-dragger {
+    background-color: var(--ui-accent);
+}
+
+.option-row--action {
+    justify-content: center;
+    margin-top: 14px;
+    font-size: 28px;
+    color: var(--ui-text-dim);
+}
+
+/* ConfirmButton: armed, waiting for the second press */
+
+.confirm {
+    color: var(--ui-danger);
+    border-color: var(--ui-danger);
+}
+
+/* RefuseShake */
+
+.refused {
+    color: var(--ui-danger);
+    border-color: var(--ui-danger);
+}
+
+/* MenuTabView */
+
+.tab-view {
+    flex-grow: 1;
+}
+
+.tab-view__header {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.tab-view__prompt {
+    width: 32px;
+    height: 32px;
+    margin: 0 12px;
+}
+
+.tab-view__tab {
+    margin: 0 4px;
+    padding: 8px 18px;
+    border-width: 0 0 3px 0;
+    border-radius: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ui-text-dim);
+    font-size: 30px;
+    transition-property: color, border-color;
+    transition-duration: 0.1s;
+}
+
+.tab-view__tab:hover {
+    color: var(--ui-text);
+}
+
+.tab-view__tab--active {
+    color: var(--ui-accent);
+    border-color: var(--ui-accent);
+}
+
+.tab-view__divider {
+    height: 1px;
+    margin: 0 0 12px 0;
+    flex-shrink: 0;
+    background-color: var(--ui-border);
+}
+
+.tab-view__content {
+    flex-grow: 1;
+}
+
+/* SharedTooltip */
+
+.tooltip {
+    position: absolute;
+    max-width: 360px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 0;
+    border-width: 1px;
+    border-color: var(--ui-border);
+    background-color: var(--ui-panel);
+    color: var(--ui-text);
+    font-size: 16px;
+    white-space: normal;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+.tooltip.shown {
+    opacity: 1;
+}
+
+/* Painted controls */
+
+.radial-meter {
+    width: 64px;
+    height: 64px;
+    align-items: center;
+    justify-content: center;
+}
+
+.crosshair {
+    width: 48px;
+    height: 48px;
+}
+
+.marquee {
+    height: 28px;
+    overflow: hidden;
+}
+
+.marquee__text {
+    margin: 0;
+    padding: 0;
+    color: var(--ui-text-dim);
+}
+
+/* ScreenTransition: the loading indicator of a cover that lasts */
+
+.transition-loading {
+    position: absolute;
+    right: 40px;
+    bottom: 40px;
+    width: 44px;
+    height: 44px;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.transition-loading--shown {
+    opacity: 1;
+}
+
+/* ComfortSettings.ApplyTextSize (com.laconiq.settings) */
+
+.text-size--large .options {
+    font-size: 23px;
+}
+
+.text-size--larger .options {
+    font-size: 26px;
+}
+
+/* CreditsRoll: give it the size of the screen it fills */
+
+.credits {
+    flex-grow: 1;
+}
+
+.credits__content {
+    align-items: center;
+}
+
+.credits__title {
+    font-size: 40px;
+    color: var(--ui-accent);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+.credits__heading {
+    font-size: 22px;
+    color: var(--ui-text-dim);
+    -unity-text-align: middle-center;
+    margin-bottom: 6px;
+}
+
+.credits__line {
+    font-size: 26px;
+    color: var(--ui-text);
+    -unity-text-align: middle-center;
+}
+
+.credits__gap {
+    height: 48px;
+}
+
+.credits__text {
+    font-size: 26px;
+    color: var(--ui-text);
+    -unity-text-align: upper-center;
+    white-space: normal;
+}
+
+/* The gauge of a roll skipped by holding Back, at the bottom right */
+.credits__skip {
+    right: 48px;
+    bottom: 40px;
+    width: 160px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.credits__skip-fill {
+    height: 100%;
+    border-radius: 3px;
+    background-color: var(--ui-accent);
+}

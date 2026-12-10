@@ -1,10 +1,22 @@
 {
   "dependencies": {
     "com.laconiq.core": {
-      "version": "0.1.1",
-      "depth": 1,
+      "version": "0.1.4",
+      "depth": 0,
       "source": "registry",
       "dependencies": {},
+      "url": "https://upm.laconiq.net"
+    },
+    "com.laconiq.settings": {
+      "version": "0.2.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.laconiq.core": "0.1.1",
+        "com.unity.render-pipelines.universal": "17.0.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
+      },
       "url": "https://upm.laconiq.net"
     },
     "com.laconiq.uitk": {

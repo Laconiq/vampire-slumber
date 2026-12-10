@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &432745200853359702
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4016720863881943500}
+  - component: {fileID: 1171731789613175208}
+  - component: {fileID: 469543209507767594}
+  m_Layer: 0
+  m_Name: GameSettings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4016720863881943500
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432745200853359702}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1171731789613175208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432745200853359702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f00937de6504bb04cb63fabc86973919, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Laconiq.Settings::Laconiq.Settings.SettingsLoader
+  graphicsQuality: {fileID: 11400000, guid: ce205c7831f280b4e9871d36ab29d332, type: 2}
+  dontDestroyOnLoad: 1
+--- !u!114 &469543209507767594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432745200853359702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df34d6e8646adc43a16cee939200441, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Laconiq.Settings::Laconiq.Settings.AudioMixerVolumes
+  mixer: {fileID: 24100000, guid: 69da893f1c7cbab459d03a95429cf544, type: 2}
+  channels:
+  - id: master
+    parameter: MasterVolume
+  - id: music
+    parameter: MusicVolume
+  - id: sfx
+    parameter: SfxVolume

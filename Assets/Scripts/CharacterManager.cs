@@ -1,3 +1,4 @@
+using Laconiq.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -45,9 +46,17 @@ public class CharacterManager : MonoBehaviour
     // In Start, not OnEnable: the characters must have run their own Awake.
     private void Start() => ApplyActiveCharacter();
 
-    private void OnEnable() => _controls.Game.Enable();
+    private void OnEnable()
+    {
+        _controls.Game.Enable();
+        GameTime.PausedChanged += OnPausedChanged;
+    }
 
-    private void OnDisable() => _controls.Disable();
+    private void OnDisable()
+    {
+        GameTime.PausedChanged -= OnPausedChanged;
+        _controls.Disable();
+    }
 
     private void OnDestroy() => _controls.Dispose();
 
@@ -69,7 +78,7 @@ public class CharacterManager : MonoBehaviour
     private void OnOptions(InputAction.CallbackContext context)
     {
         if (_hud != null)
-            _hud.ToggleControls();
+            _hud.Back();
     }
 
     private void OnSwitchCharacter(InputAction.CallbackContext context)
@@ -79,6 +88,25 @@ public class CharacterManager : MonoBehaviour
         IsVampireActive = !IsVampireActive;
         ApplyActiveCharacter();
         _camera.Focus(ActiveLight);
+    }
+
+    // While paused only the Options key works; the characters get their keys back on resume.
+    private void OnPausedChanged(bool paused)
+    {
+        if (paused)
+        {
+            ActiveLight.StopRotatingLight();
+            Vampire.SetMoveInput(0f);
+            Bat.SetMoveInput(Vector2.zero);
+            _controls.Player.Disable();
+            _controls.Bat.Disable();
+            _controls.Game.SwitchCharacter.Disable();
+        }
+        else
+        {
+            _controls.Game.SwitchCharacter.Enable();
+            ApplyActiveCharacter();
+        }
     }
 
     private void ApplyActiveCharacter()

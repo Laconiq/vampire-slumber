@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e073e630a407ced4aa9b7e451b284244, type: 3}
+  m_Name: GraphicsQuality
+  m_EditorClassIdentifier: Laconiq.Settings::Laconiq.Settings.GraphicsQualityProfile
+  levels:
+  - name: Low
+    renderScale: 0.7
+    shadowDistance: 1
+    maxShadowCascades: 0
+    maxAdditionalShadowAtlas: 0
+    disabledFeatures: []
+  - name: Medium
+    renderScale: 0.85
+    shadowDistance: 1
+    maxShadowCascades: 0
+    maxAdditionalShadowAtlas: 0
+    disabledFeatures: []
+  - name: High
+    renderScale: 1
+    shadowDistance: 1
+    maxShadowCascades: 0
+    maxAdditionalShadowAtlas: 0
+    disabledFeatures: []

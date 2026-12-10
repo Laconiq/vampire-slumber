@@ -60,11 +60,11 @@ public static class VampirePipelineCommands
 
         public TestRun(CommandContext cmd) => _cmd = cmd;
 
-        // Waits in game time, frame by frame (Task.Delay would not follow the Editor's frames).
+        // Waits frame by frame (Task.Delay would not follow the Editor's frames), in real time: the pause stops game time.
         public async Task Wait(float seconds)
         {
-            float end = Time.time + seconds;
-            while (Time.time < end)
+            float end = Time.unscaledTime + seconds;
+            while (Time.unscaledTime < end)
             {
                 await Task.Yield();
                 _cmd.CancellationToken.ThrowIfCancellationRequested();
@@ -157,6 +157,15 @@ public static class VampirePipelineCommands
             Check("bat on a switch unfreezes the vampire", batLight.IsInteracting && vampireBody.constraints == RigidbodyConstraints2D.FreezeRotation, vampireBody.constraints);
             await Tap(Key.Q);
             Check("switching character ends the bat's interaction", !batLight.IsInteracting && characters.IsVampireActive && lightSwitch.GetComponent<SpriteRenderer>().color.a == 1f);
+
+            // Pause: the Options key stops the game and the characters, and gives them back
+            Vector3 pausedAt = vampire.transform.position;
+            await Tap(Key.Escape);
+            Check("Escape pauses the game", hud.IsPaused && Time.timeScale == 0f, Time.timeScale);
+            await Hold(Key.D, 0.3f);
+            Check("the vampire stays put during the pause", Vector3.Distance(vampire.transform.position, pausedAt) < 0.05f);
+            await Tap(Key.Escape);
+            Check("Escape again resumes", !hud.IsPaused && Time.timeScale == 1f, Time.timeScale);
 
             // Void and coffin
             LevelTrigger[] triggers = Object.FindObjectsByType<LevelTrigger>();

@@ -52,8 +52,8 @@ public class LightSwitch : MonoBehaviour
 
     public void DisplayText(bool visible)
     {
-        _text.SetActive(visible);
-        if (!visible) return;
+        _text.SetActive(visible && GameSettings.KeyPrompts.Value);
+        if (!_text.activeSelf) return;
         // WorldLabel draws on a quad it creates when enabled, in the Default sorting layer at order 0:
         // put it above the level's sprites.
         foreach (MeshRenderer quad in _text.GetComponentsInChildren<MeshRenderer>())
@@ -69,7 +69,7 @@ public class LightSwitch : MonoBehaviour
         if (!objectIsRotating) return;
         Transform currentLight = associatedLight.transform.GetChild(0);
         Vector3 angles = currentLight.localEulerAngles;
-        float z = Mathf.Clamp(angles.z + lightRotation * LightRotationSpeed * Time.deltaTime, MaxDownRotation, MaxUpRotation);
+        float z = Mathf.Clamp(angles.z + lightRotation * LightRotationSpeed * GameSettings.LightSpeed.Value * Time.deltaTime, MaxDownRotation, MaxUpRotation);
         currentLight.localEulerAngles = new Vector3(angles.x, angles.y, z);
     }
 }

@@ -1,34 +1,66 @@
+using Laconiq.Settings;
 using Laconiq.UITK;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Title screen: the floating title, the start button (mouse, keyboard or gamepad) and the credits line.
+// Title screen: the floating title, start, options and quit (mouse, keyboard or gamepad), and the credits line.
 [RequireComponent(typeof(UIDocument))]
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] private FloatMotion.Wave titleFloat = new() { direction = new Vector3(0f, -50f, 0f), range = 20f };
 
+    private VisualElement _root;
     private VisualElement _title;
     private MenuFocus _focus;
+    private ScreenStack _screens;
+    private OptionsScreen _options;
     private float _time;
 
     private void Awake() => GameUI.Use(GetComponent<UIDocument>());
 
     private void OnEnable()
     {
-        VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-        MenuBehaviours.Setup(root);
-        _focus = new MenuFocus(root);
-        _title = root.Q("title");
-        root.Q<Button>("start").clicked += StartGame;
+        _root = GetComponent<UIDocument>().rootVisualElement;
+        MenuBehaviours.Setup(_root);
+        _focus = new MenuFocus(_root);
+        _title = _root.Q("title");
+        _screens = new ScreenStack(_root.Q("menu"));
+        _options = GameOptions.Build(_root.Q("options-panel"));
+        _root.Q<Button>("start").clicked += StartGame;
+        _root.Q<Button>("open-options").clicked += OpenOptions;
+        _root.Q<Button>("options-back").clicked += Back;
+        Button quit = _root.Q<Button>("quit");
+        quit.clicked += Application.Quit;
+        quit.style.display = Application.platform == RuntimePlatform.WebGLPlayer ? DisplayStyle.None : DisplayStyle.Flex;
+        _root.RegisterCallback<NavigationCancelEvent>(_ => Back());
+        _screens.Show("main");
+        ComfortSettings.TextSize.Changed += ApplyTextSize;
+        ApplyTextSize();
     }
+
+    private void OnDisable() => ComfortSettings.TextSize.Changed -= ApplyTextSize;
 
     private void Update()
     {
         _focus.Update();
-        _time = (_time + Time.deltaTime) % titleFloat.cycleDuration;
-        Vector3 offset = titleFloat.Evaluate(_time);
+        _time = (_time + Time.unscaledDeltaTime) % titleFloat.cycleDuration;
+        Vector3 offset = titleFloat.Evaluate(_time) * ComfortSettings.MotionScale;
         _title.style.translate = new Translate(offset.x, offset.y);
+    }
+
+    private void ApplyTextSize() => ComfortSettings.ApplyTextSize(_root);
+
+    private void OpenOptions()
+    {
+        _screens.Show("options");
+        _options.Focus();
+    }
+
+    private void Back()
+    {
+        if (BackStack.TryBack() || _screens.Current != "options") return;
+        SettingsRegistry.Save();
+        _screens.Back();
     }
 
     private static void StartGame()

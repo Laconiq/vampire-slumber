@@ -9,6 +9,8 @@
     }
   ],
   "dependencies": {
+    "com.laconiq.core": "0.1.4",
+    "com.laconiq.settings": "0.2.1",
     "com.laconiq.uitk": "0.1.14",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.2d.tilemap": "1.0.0",
