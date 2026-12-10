@@ -3,15 +3,21 @@
     <ui:VisualElement name="pause" class="fill hidden">
         <ui:VisualElement name="paused" class="screen overlay pause__main">
             <ui:Label text="Pause" class="pause__title" />
-            <ui:Label name="controls" text="Azerty : &quot;A&quot; to Switch Character | &quot;E&quot; to Interact&#10;Qwerty : &quot;Q&quot; to Switch Character | &quot;E&quot; to Interact" class="pause__controls" />
+            <ui:Label name="key-help" class="pause__controls" />
             <ui:Button name="resume" text="Resume" class="menu__button" />
             <ui:Button name="open-options" text="Options" class="menu__button" />
+            <ui:Button name="open-controls" text="Controls" class="menu__button" />
             <ui:Button name="main-menu" text="Main menu" class="menu__button" />
         </ui:VisualElement>
         <ui:VisualElement name="options" class="screen options-screen">
             <ui:Label text="Options" class="options-screen__title" />
             <ui:VisualElement name="options-panel" class="options-panel" />
             <ui:Button name="options-back" text="Back" class="menu__button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="controls" class="screen options-screen">
+            <ui:Label text="Controls" class="options-screen__title" />
+            <ui:VisualElement name="controls-panel" class="options-panel" />
+            <ui:Button name="controls-back" text="Back" class="menu__button" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="end" picking-mode="Ignore" class="fill overlay hidden">

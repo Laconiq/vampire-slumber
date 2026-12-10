@@ -1,8 +1,10 @@
 using Laconiq.Core;
+using Laconiq.Input;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Owns the only Controls instance and routes input to the active character.
+// Owns the Controls the characters play with (it follows the keys chosen in the rebind screen) and routes input
+// to the active character.
 public class CharacterManager : MonoBehaviour
 {
     private Controls _controls;
@@ -31,6 +33,7 @@ public class CharacterManager : MonoBehaviour
         _batLight.InteractionChanged += OnInteractionChanged;
 
         _controls = new Controls();
+        InputBindings.Track(_controls.asset);
         _controls.Game.SwitchCharacter.performed += OnSwitchCharacter;
         _controls.Game.Options.performed += OnOptions;
         _controls.Player.Move.performed += ctx => Vampire.SetMoveInput(ctx.ReadValue<Vector2>().x);
@@ -39,8 +42,8 @@ public class CharacterManager : MonoBehaviour
         _controls.Bat.Move.performed += ctx => Bat.SetMoveInput(ctx.ReadValue<Vector2>());
         _controls.Bat.Move.canceled += _ => Bat.SetMoveInput(Vector2.zero);
         _controls.Player.Interaction.performed += _ => ActiveLight.ToggleSwitch();
-        _controls.Player.RotateLight.performed += ctx => ActiveLight.RotateLight(ctx.ReadValue<Vector2>().x);
-        _controls.Player.RotateLight.canceled += _ => ActiveLight.StopRotatingLight();
+        _controls.Light.RotateLight.performed += ctx => ActiveLight.RotateLight(ctx.ReadValue<Vector2>().x);
+        _controls.Light.RotateLight.canceled += _ => ActiveLight.StopRotatingLight();
     }
 
     // In Start, not OnEnable: the characters must have run their own Awake.
@@ -58,7 +61,11 @@ public class CharacterManager : MonoBehaviour
         _controls.Disable();
     }
 
-    private void OnDestroy() => _controls.Dispose();
+    private void OnDestroy()
+    {
+        InputBindings.Untrack(_controls.asset);
+        _controls.Dispose();
+    }
 
     // Leaves any switch in use, e.g. before the characters are moved to another level.
     public void StopInteractions()
@@ -77,7 +84,8 @@ public class CharacterManager : MonoBehaviour
 
     private void OnOptions(InputAction.CallbackContext context)
     {
-        if (_hud != null)
+        // Escape may have just cancelled a key being rebound
+        if (_hud != null && !Rebinder.IsRebinding)
             _hud.Back();
     }
 
@@ -99,6 +107,7 @@ public class CharacterManager : MonoBehaviour
             Vampire.SetMoveInput(0f);
             Bat.SetMoveInput(Vector2.zero);
             _controls.Player.Disable();
+            _controls.Light.Disable();
             _controls.Bat.Disable();
             _controls.Game.SwitchCharacter.Disable();
         }
@@ -115,13 +124,14 @@ public class CharacterManager : MonoBehaviour
         {
             _controls.Bat.Disable();
             _controls.Player.Enable();
+            _controls.Light.Enable();
         }
         else
         {
             _controls.Player.Move.Disable();
             _controls.Player.Jump.Disable();
             _controls.Player.Interaction.Enable();
-            _controls.Player.RotateLight.Enable();
+            _controls.Light.Enable();
             _controls.Bat.Enable();
         }
         Vampire.SetActive(IsVampireActive);

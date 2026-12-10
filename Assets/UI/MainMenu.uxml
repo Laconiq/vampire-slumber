@@ -4,6 +4,7 @@
             <ui:Label name="title" text="Vampire Slumber" class="menu__title" />
             <ui:Button name="start" text="Start game !" class="menu__button" />
             <ui:Button name="open-options" text="Options" class="menu__button" />
+            <ui:Button name="open-controls" text="Controls" class="menu__button" />
             <ui:Button name="quit" text="Quit" class="menu__button" />
             <ui:Label name="credits" text="Game Made By Chloé Bigot, Simon Gosse, Bastien Okonski &amp; Loïc Thibaut" class="menu__credits" />
         </ui:VisualElement>
@@ -11,6 +12,11 @@
             <ui:Label text="Options" class="options-screen__title" />
             <ui:VisualElement name="options-panel" class="options-panel" />
             <ui:Button name="options-back" text="Back" class="menu__button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="controls" class="screen options-screen">
+            <ui:Label text="Controls" class="options-screen__title" />
+            <ui:VisualElement name="controls-panel" class="options-panel" />
+            <ui:Button name="controls-back" text="Back" class="menu__button" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

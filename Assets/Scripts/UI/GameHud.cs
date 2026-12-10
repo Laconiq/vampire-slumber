@@ -1,10 +1,11 @@
 using Laconiq.Core;
+using Laconiq.Input;
 using Laconiq.Settings;
 using Laconiq.UITK;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// In-game overlay: the level counter, the pause (controls reminder, options, back to the menu) and the end screen.
+// In-game overlay: the level counter, the pause (keys reminder, options, controls, back to the menu) and the end screen.
 [RequireComponent(typeof(UIDocument))]
 public class GameHud : MonoBehaviour
 {
@@ -16,6 +17,8 @@ public class GameHud : MonoBehaviour
     private VisualElement _end;
     private ScreenStack _screens;
     private OptionsScreen _options;
+    private ControlsScreen _controls;
+    private Label _keyHelp;
     private MenuFocus _focus;
 
     public string LevelText => _level.text;
@@ -36,11 +39,17 @@ public class GameHud : MonoBehaviour
         _root.Q<Button>("resume").clicked += () => GameTime.SetPaused(false);
         _root.Q<Button>("open-options").clicked += OpenOptions;
         _root.Q<Button>("options-back").clicked += Back;
+        _controls = new ControlsScreen(_root.Q("controls-panel"), _root.Q<Button>("controls-back"));
+        _root.Q<Button>("open-controls").clicked += OpenControls;
+        _root.Q<Button>("controls-back").clicked += Back;
+        _keyHelp = _root.Q<Label>("key-help");
         _root.Q<Button>("main-menu").clicked += ReturnToMenu;
 
         GameTime.PausedChanged += OnPausedChanged;
         GameSettings.LevelCounter.Changed += ApplySettings;
         ComfortSettings.TextSize.Changed += ApplySettings;
+        InputBindings.Changed += ShowKeyHelp;
+        InputDevices.Changed += OnDeviceChanged;
         ApplySettings();
         OnPausedChanged(GameTime.IsPaused);
     }
@@ -50,6 +59,9 @@ public class GameHud : MonoBehaviour
         GameTime.PausedChanged -= OnPausedChanged;
         GameSettings.LevelCounter.Changed -= ApplySettings;
         ComfortSettings.TextSize.Changed -= ApplySettings;
+        InputBindings.Changed -= ShowKeyHelp;
+        InputDevices.Changed -= OnDeviceChanged;
+        _controls.Close();
     }
 
     private void Update()
@@ -70,6 +82,11 @@ public class GameHud : MonoBehaviour
             SettingsRegistry.Save();
             _screens.Back();
         }
+        else if (_screens.Current == "controls")
+        {
+            _controls.Close();
+            _screens.Back();
+        }
         else if (BackStack.CanPause() && !ScreenTransition.IsPlaying)
         {
             GameTime.TogglePause();
@@ -82,17 +99,31 @@ public class GameHud : MonoBehaviour
         _options.Focus();
     }
 
+    private void OpenControls()
+    {
+        _screens.Show("controls");
+        _controls.Open();
+    }
+
+    private void OnDeviceChanged(InputScheme scheme, GamepadFamily family) => ShowKeyHelp();
+
+    // The keys as the player has set them, named for the device in use and the keyboard layout
+    private void ShowKeyHelp() =>
+        _keyHelp.text = $"\"{GameControls.Key("Game/SwitchCharacter")}\" to Switch Character | \"{GameControls.Key("Player/Interaction")}\" to Interact";
+
     private void OnPausedChanged(bool paused)
     {
         _pause.EnableInClassList(HiddenClass, !paused);
         if (paused)
         {
+            ShowKeyHelp();
             _screens.ClearHistory();
             _screens.Show("paused", remember: false);
         }
         else
         {
             SettingsRegistry.Save();
+            _controls.Close();
             _screens.HideAll();
         }
     }

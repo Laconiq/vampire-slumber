@@ -10,6 +10,7 @@
   ],
   "dependencies": {
     "com.laconiq.core": "0.1.4",
+    "com.laconiq.input": "0.1.5",
     "com.laconiq.settings": "0.2.1",
     "com.laconiq.uitk": "0.1.14",
     "com.unity.2d.sprite": "1.0.0",

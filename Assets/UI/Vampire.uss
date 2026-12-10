@@ -169,3 +169,155 @@
 .text-size--larger .options {
     font-size: 42px;
 }
+
+/* Controls screen: the rebind panel of com.laconiq.input (ControlsScreen) */
+.rebind {
+    padding: 16px 24px;
+    color: var(--ui-text);
+}
+
+.rebind__tabs {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.rebind-tab {
+    margin: 0 12px;
+    padding: 4px 12px;
+    border-width: 0 0 3px 0;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ui-text);
+    font-size: 30px;
+}
+
+.rebind-tab--selected {
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
+}
+
+.rebind-tab:focus,
+.rebind-tab:hover {
+    background-color: var(--ui-row-focused);
+}
+
+.rebind__list {
+    flex-grow: 1;
+}
+
+.rebind-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 4px;
+    padding: 0 8px;
+    background-color: var(--ui-row);
+}
+
+.rebind-row__label {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 28px;
+}
+
+.rebind-row__keys {
+    flex-direction: row;
+}
+
+.rebind-key {
+    width: 180px;
+    height: 36px;
+    margin: 0 0 0 8px;
+    padding: 0 8px;
+    border-width: 2px;
+    border-color: var(--ui-border);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ui-text);
+    font-size: 26px;
+    -unity-text-align: middle-center;
+}
+
+.rebind-key:hover,
+.rebind-key:focus {
+    border-color: var(--ui-accent);
+    background-color: var(--ui-row-focused);
+}
+
+.rebind-key--listening {
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
+}
+
+.rebind-key--conflict {
+    border-color: var(--ui-danger);
+    color: var(--ui-danger);
+}
+
+.rebind-key--empty {
+    color: var(--ui-text-dim);
+}
+
+.rebind-key--fixed {
+    width: 368px;
+    border-color: rgba(0, 0, 0, 0);
+    color: var(--ui-text-dim);
+}
+
+.rebind-row__reset {
+    width: 110px;
+    height: 36px;
+    margin: 0 0 0 8px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ui-text-dim);
+    font-size: 24px;
+}
+
+.rebind-row__reset:hover,
+.rebind-row__reset:focus {
+    background-color: var(--ui-row-focused);
+    color: var(--ui-text);
+}
+
+.rebind-row__reset:disabled {
+    opacity: 0.25;
+}
+
+.rebind-row__conflict {
+    width: 200px;
+    margin-left: 8px;
+    font-size: 20px;
+    color: var(--ui-danger);
+    white-space: normal;
+}
+
+.rebind__footer {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.rebind__status {
+    flex-grow: 1;
+    font-size: 24px;
+    color: var(--ui-text-dim);
+}
+
+.rebind__reset-all {
+    height: 40px;
+    padding: 0 16px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--ui-row);
+    color: var(--ui-text);
+    font-size: 26px;
+}
+
+.rebind__reset-all:hover,
+.rebind__reset-all:focus {
+    background-color: var(--ui-row-focused);
+}

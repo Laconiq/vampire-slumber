@@ -1,3 +1,4 @@
+using Laconiq.UITK;
 using UnityEngine;
 
 public class LightSwitch : MonoBehaviour
@@ -54,6 +55,7 @@ public class LightSwitch : MonoBehaviour
     {
         _text.SetActive(visible && GameSettings.KeyPrompts.Value);
         if (!_text.activeSelf) return;
+        _text.GetComponent<WorldLabel>().Text = GameControls.Key("Player/Interaction");
         // WorldLabel draws on a quad it creates when enabled, in the Default sorting layer at order 0:
         // put it above the level's sprites.
         foreach (MeshRenderer quad in _text.GetComponentsInChildren<MeshRenderer>())

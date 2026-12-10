@@ -1,9 +1,10 @@
+using Laconiq.Input;
 using Laconiq.Settings;
 using Laconiq.UITK;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Title screen: the floating title, start, options and quit (mouse, keyboard or gamepad), and the credits line.
+// Title screen: the floating title, start, options, controls and quit (mouse, keyboard or gamepad), and the credits line.
 [RequireComponent(typeof(UIDocument))]
 public class MainMenu : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class MainMenu : MonoBehaviour
     private MenuFocus _focus;
     private ScreenStack _screens;
     private OptionsScreen _options;
+    private ControlsScreen _controls;
     private float _time;
 
     private void Awake() => GameUI.Use(GetComponent<UIDocument>());
@@ -29,6 +31,9 @@ public class MainMenu : MonoBehaviour
         _root.Q<Button>("start").clicked += StartGame;
         _root.Q<Button>("open-options").clicked += OpenOptions;
         _root.Q<Button>("options-back").clicked += Back;
+        _controls = new ControlsScreen(_root.Q("controls-panel"), _root.Q<Button>("controls-back"));
+        _root.Q<Button>("open-controls").clicked += OpenControls;
+        _root.Q<Button>("controls-back").clicked += Back;
         Button quit = _root.Q<Button>("quit");
         quit.clicked += Application.Quit;
         quit.style.display = Application.platform == RuntimePlatform.WebGLPlayer ? DisplayStyle.None : DisplayStyle.Flex;
@@ -38,7 +43,11 @@ public class MainMenu : MonoBehaviour
         ApplyTextSize();
     }
 
-    private void OnDisable() => ComfortSettings.TextSize.Changed -= ApplyTextSize;
+    private void OnDisable()
+    {
+        ComfortSettings.TextSize.Changed -= ApplyTextSize;
+        _controls.Close();
+    }
 
     private void Update()
     {
@@ -56,11 +65,26 @@ public class MainMenu : MonoBehaviour
         _options.Focus();
     }
 
+    private void OpenControls()
+    {
+        _screens.Show("controls");
+        _controls.Open();
+    }
+
     private void Back()
     {
-        if (BackStack.TryBack() || _screens.Current != "options") return;
-        SettingsRegistry.Save();
-        _screens.Back();
+        // Escape may have just cancelled a key being rebound
+        if (Rebinder.IsRebinding || BackStack.TryBack()) return;
+        if (_screens.Current == "options")
+        {
+            SettingsRegistry.Save();
+            _screens.Back();
+        }
+        else if (_screens.Current == "controls")
+        {
+            _controls.Close();
+            _screens.Back();
+        }
     }
 
     private static void StartGame()

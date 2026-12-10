@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Laconiq.Input;
 using Unity.Cinemachine;
 using Unity.Pipeline.Commands;
 using UnityEditor;
@@ -166,6 +167,26 @@ public static class VampirePipelineCommands
             Check("the vampire stays put during the pause", Vector3.Distance(vampire.transform.position, pausedAt) < 0.05f);
             await Tap(Key.Escape);
             Check("Escape again resumes", !hud.IsPaused && Time.timeScale == 1f, Time.timeScale);
+
+            // Rebind: a key chosen in the controls screen reaches the characters' own copy of the actions
+            string savedKeys = InputBindings.OverridesJson;
+            try
+            {
+                InputAction jump = InputBindings.FindAction("Player/Jump");
+                jump.ApplyBindingOverride(InputBindings.FindBinding(jump, InputBindings.KeyboardScheme), "<Keyboard>/j");
+                InputBindings.Save();
+                float groundY = vampire.transform.position.y;
+                await Tap(Key.J);
+                await Wait(0.15f);
+                Check("a rebound key (J for Jump) makes the vampire jump", vampire.transform.position.y > groundY + 0.2f, (vampire.transform.position.y - groundY).ToString("F2"));
+                Check("key names follow the rebind", GameControls.Key("Player/Jump") == "J", GameControls.Key("Player/Jump"));
+            }
+            finally
+            {
+                InputBindings.Apply(InputBindings.Reference, savedKeys);
+                InputBindings.Save();
+            }
+            await Wait(1f);
 
             // Void and coffin
             LevelTrigger[] triggers = Object.FindObjectsByType<LevelTrigger>();
