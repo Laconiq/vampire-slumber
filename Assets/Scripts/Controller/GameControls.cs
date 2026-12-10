@@ -16,6 +16,7 @@ public static class GameControls
         _shared?.Dispose();
         _shared = new Controls();
         GameInput.Use(_shared.asset);
+        KeyNames.LabelProvider = new EnglishKeyNames();
     }
 
     // The lines of the rebind screen, in order
@@ -52,6 +53,38 @@ public static class GameControls
 
     // The name of an action's key on the device in use, as the player reads it ("A" on an AZERTY keyboard)
     public static string Key(string action) => KeyNames.ForAction(action);
+
+    // The keys that print no character are named by the system in its own language ("Espace", "Gauche"): named in
+    // English here, like the rest of the game. Letters and symbols keep the key cap of the player's layout.
+    private sealed class EnglishKeyNames : IKeyLabelProvider
+    {
+        private static readonly Dictionary<string, string> Names = new()
+        {
+            { "space", "Space" }, { "enter", "Enter" }, { "numpadEnter", "Num Enter" }, { "escape", "Esc" },
+            { "tab", "Tab" }, { "backspace", "Backspace" }, { "delete", "Delete" }, { "insert", "Insert" },
+            { "home", "Home" }, { "end", "End" }, { "pageUp", "Page Up" }, { "pageDown", "Page Down" },
+            { "leftArrow", "←" }, { "rightArrow", "→" }, { "upArrow", "↑" }, { "downArrow", "↓" },
+            { "leftShift", "Left Shift" }, { "rightShift", "Right Shift" }, { "leftCtrl", "Left Ctrl" },
+            { "rightCtrl", "Right Ctrl" }, { "leftAlt", "Left Alt" }, { "rightAlt", "Right Alt" },
+            { "leftMeta", "Left Win" }, { "rightMeta", "Right Win" }, { "contextMenu", "Menu" },
+            { "capsLock", "Caps Lock" }, { "numLock", "Num Lock" }, { "scrollLock", "Scroll Lock" },
+            { "printScreen", "Print Screen" }, { "pause", "Pause" },
+            { "numpadPlus", "Num +" }, { "numpadMinus", "Num -" }, { "numpadMultiply", "Num *" },
+            { "numpadDivide", "Num /" }, { "numpadPeriod", "Num ." }, { "numpadEquals", "Num =" },
+        };
+
+        public bool TryGetLabel(string key, out string label)
+        {
+            label = null;
+            if (!key.StartsWith("key.")) return false;
+            string control = key.Substring(4);
+            if (Names.TryGetValue(control, out label)) return true;
+            // f1..f12, numpad0..numpad9
+            if (control.Length >= 2 && control[0] == 'f' && char.IsDigit(control[1])) label = "F" + control.Substring(1);
+            else if (control.StartsWith("numpad") && control.Length == 7 && char.IsDigit(control[6])) label = "Num " + control[6];
+            return label != null;
+        }
+    }
 
     private static RebindLayout.Row Row(string label, string action, string part = null) =>
         new() { label = label, action = action, part = part };
